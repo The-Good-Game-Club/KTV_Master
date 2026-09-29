@@ -193,6 +193,24 @@ def check_dependencies(mode: str = "full") -> None:
 # Step 1 – Download
 # ---------------------------------------------------------------------------
 
+def _run_ytdlp(cmd: list[str]) -> None:
+    """Run a yt-dlp command, falling back to the `web_embedded` player client.
+
+    YouTube throttles the default player client (android_vr) to roughly the
+    first 1 MB of every media URL on some IPs — the download then dies with
+    `HTTP Error 403: Forbidden` partway through. The `web_embedded` client
+    still serves the whole file, so retry with it when the first attempt fails.
+    """
+    try:
+        subprocess.run(cmd, check=True)
+        return
+    except subprocess.CalledProcessError:
+        log.warning("yt-dlp failed with the default player client; "
+                    "retrying with --extractor-args youtube:player_client=web_embedded …")
+    retry_cmd = cmd[:-1] + ["--extractor-args", "youtube:player_client=web_embedded", cmd[-1]]
+    subprocess.run(retry_cmd, check=True)
+
+
 def download_video(url: str, workdir: Path,
                    max_height: int = 1080,
                    cookies_from_browser: str | None = None) -> tuple[Path, Path]:
@@ -210,7 +228,7 @@ def download_video(url: str, workdir: Path,
     if cookies_from_browser:
         cmd += ["--cookies-from-browser", cookies_from_browser]
     cmd.append(url)
-    subprocess.run(cmd, check=True)
+    _run_ytdlp(cmd)
     candidates = sorted(workdir.glob("*.mp4"), key=os.path.getmtime, reverse=True)
     if not candidates:
         log.error("No MP4 video file was downloaded.")
@@ -232,7 +250,7 @@ def download_video(url: str, workdir: Path,
     if cookies_from_browser:
         audio_cmd += ["--cookies-from-browser", cookies_from_browser]
     audio_cmd.append(url)
-    subprocess.run(audio_cmd, check=True)
+    _run_ytdlp(audio_cmd)
     candidates = sorted(workdir.glob("*.wav"), key=os.path.getmtime, reverse=True)
     if not candidates:
         log.error("No WAV audio file was downloaded.")
