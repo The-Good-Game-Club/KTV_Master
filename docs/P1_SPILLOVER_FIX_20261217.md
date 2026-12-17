@@ -37,6 +37,13 @@
   - t=52.5 s：長句 2 行 `\N` 正常、字級/粗體/outline 正常。
 - 未做：完整 1080p render（`work_terryl/android_out/out.mp4` 仍是修正前版本）；release AAB 最後要重編。
 
+## v2 完整 render + iCloud（2026-12-17 16:45）
+- 16:38 emulator 冷開（bboot 28.5s；`adb root` 要在 reboot 後重做）→ `am start-foreground-service JobOrchestrator --es job big1` → `resume skip stems`、`skip align (rows=297)` → `ass bytes=6224` → render `openh264 ok=true frames=10880 bytes=189,423,026`（369,870 ms）→ state RENDERED
+- 新 out: `work_terryl/android_out/out_v2.mp4` 189,423,026 B；`karaoke_v2.ass`、`lines_v2.tsv`、`align_out_v2.tsv`
+- 抽幀：t=137.5 s → 三點倒數（第1白、2-3黃）＋line14 提前黃字；t=142.0 s → line14 兩行、「說不愛你容易」白/「卻」白/「逃不過夜的眼」黃；粗體大字
+- iCloud `🎤🎤🎤/林志炫_回家斷了線_Android版.mp4` 已覆蓋為 v2（189,423,026 B）
+- git: 2102bd3（已 push origin/main）
+
 ## 已知殘留（非今次 block 錯派）
 
 - line14 尾字「眼」4.56 s、line16 尾字「边」2.48 s — Qwen DP 將尾字拉長到停頓；屬模型對齊精度，不是行⇄block 錯位。
