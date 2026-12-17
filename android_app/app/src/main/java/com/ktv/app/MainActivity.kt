@@ -1,0 +1,582 @@
+package com.ktv.app
+
+import android.content.ContentValues
+import android.content.Context
+import android.content.Intent
+import android.os.Bundle
+import android.provider.MediaStore
+import androidx.core.content.FileProvider
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
+
+sealed class Scr {
+    object Home : Scr()
+    data class NewJob(val jobId: String) : Scr()
+    data class Progress(val jobId: String) : Scr()
+    data class Result(val jobId: String) : Scr()
+    data class Tune(val jobId: String) : Scr()
+}
+
+fun readStage(jobDir: File): String? {
+    val f = File(jobDir, "state.json")
+    if (!f.exists()) return null
+    val m = Regex("\"stage\"\\s*:\\s*\"([A-Z_]+)\"").find(f.readText()) ?: return null
+    return m.groupValues[1]
+}
+
+fun stageLabel(st: String): String = when (st) {
+    "IMPORTED" -> "已匯入"
+    "AUDIO_EXTRACTED" -> "抽出音軌"
+    "SEPARATED" -> "人聲／伴奏分離"
+    "ALIGNED" -> "歌詞對齊"
+    "RENDERED" -> "燒錄完成"
+    else -> if (st.startsWith("FAILED")) "失敗 ($st)" else st
+}
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        try { File(getExternalFilesDir(null), "models").mkdirs() } catch (_: Exception) {}
+
+        var initial: Scr = Scr.Home
+        val dbg = intent?.getStringExtra("job")
+        if (dbg != null) {
+            val jobDir = File(File(filesDir, "jobs"), dbg)
+            jobDir.mkdirs()
+            intent.getStringExtra("lyrics")?.let { File(jobDir, "lyrics.txt").writeText(it) }
+            intent.getStringExtra("lang")?.let { File(jobDir, "lang.txt").writeText(it) }
+            intent.getStringExtra("trans")?.let { File(jobDir, "trans.txt").writeText(it) }
+            val oi = Intent(this, JobOrchestrator::class.java)
+            oi.putExtra("job", dbg)
+            oi.putExtra("input", intent.getStringExtra("input"))
+            startForegroundService(oi)
+            initial = Scr.Progress(dbg)
+        }
+        setContent {
+            MaterialTheme {
+                Surface(modifier = Modifier.fillMaxSize()) { App(initial) }
+            }
+        }
+    }
+}
+
+@Composable
+fun App(initial: Scr = Scr.Home) {
+    val ctx = LocalContext.current
+    var scr by remember { mutableStateOf(initial) }
+    when (val s = scr) {
+        is Scr.Home -> HomeScreen(ctx) { scr = it }
+        is Scr.NewJob -> NewJobScreen(ctx, s.jobId) { scr = it }
+        is Scr.Progress -> ProgressScreen(ctx, s.jobId) { scr = it }
+        is Scr.Result -> ResultScreen(ctx, s.jobId) { scr = it }
+        is Scr.Tune -> TuneScreen(ctx, s.jobId) { scr = it }
+    }
+}
+
+@Composable
+fun HomeScreen(ctx: Context, go: (Scr) -> Unit) {
+    val scope = rememberCoroutineScope()
+    var copying by remember { mutableStateOf(false) }
+    var showLic by remember { mutableStateOf(false) }
+    val permLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    LaunchedEffect(Unit) {
+        if (android.os.Build.VERSION.SDK_INT >= 33) {
+            val ok = androidx.core.content.ContextCompat.checkSelfPermission(ctx, android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED
+            if (!ok) permLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+    val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            copying = true
+            scope.launch {
+                val jobId = "j" + System.currentTimeMillis()
+                val jobDir = File(File(ctx.filesDir, "jobs"), jobId)
+                jobDir.mkdirs()
+                withContext(Dispatchers.IO) {
+                    ctx.contentResolver.openInputStream(uri)?.use { inp ->
+                        File(jobDir, "source.mp4").outputStream().use { out -> inp.copyTo(out) }
+                    }
+                }
+                copying = false
+                go(Scr.NewJob(jobId))
+            }
+        }
+    }
+    var refresh by remember { mutableStateOf(0) }
+    val jobs = remember(refresh) {
+        File(ctx.filesDir, "jobs").listFiles()?.filter { it.isDirectory }
+            ?.sortedByDescending { it.lastModified() }?.take(6) ?: emptyList()
+    }
+
+    Column(Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState())) {
+        Text("KTV (${FlavorInfo.DIST})", style = MaterialTheme.typography.headlineMedium)
+        Spacer(Modifier.height(12.dp))
+        Button(onClick = { pick.launch(arrayOf("video/*")) }, enabled = !copying) {
+            Text(if (copying) "匯入中…" else "＋ 匯入影片")
+        }
+        Spacer(Modifier.height(8.dp))
+        Button(onClick = {
+            scope.launch {
+                val jobId = "s" + System.currentTimeMillis()
+                val jobDir = File(File(ctx.filesDir, "jobs"), jobId)
+                withContext(Dispatchers.IO) {
+                    jobDir.mkdirs()
+                    ctx.assets.open("sample.mp4").use { inp ->
+                        File(jobDir, "source.mp4").outputStream().use { out -> inp.copyTo(out) }
+                    }
+                    File(jobDir, "lyrics.txt").writeText("Twinkle twinkle little star\nHow I wonder what you are\n")
+                    File(jobDir, "lrc.txt").writeText("[00:00.30]Twinkle twinkle little star\n[00:03.79]How I wonder what you are\n")
+                    File(jobDir, "trans.txt").writeText("\n")
+                    File(jobDir, "lang.txt").writeText("English")
+                }
+                val oi = Intent(ctx, JobOrchestrator::class.java)
+                oi.putExtra("job", jobId)
+                ctx.startForegroundService(oi)
+                go(Scr.Progress(jobId))
+            }
+        }) { Text("🎬 10 秒範例試玩") }
+        Spacer(Modifier.height(4.dp))
+        Text("ⓘ 開源授權", color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.clickable { showLic = true }.padding(vertical = 4.dp))
+        if (showLic) {
+            AlertDialog(
+                onDismissRequest = { showLic = false },
+                confirmButton = { TextButton(onClick = { showLic = false }) { Text("關閉") } },
+                title = { Text("開源元件與授權") },
+                text = { Text(LICENSES) }
+            )
+        }
+        Spacer(Modifier.height(20.dp))
+        Text("最近工作", style = MaterialTheme.typography.titleMedium)
+        Spacer(Modifier.height(6.dp))
+        if (jobs.isEmpty()) Text("（未有工作）")
+        jobs.forEach { d ->
+            val st = readStage(d) ?: "NEW"
+            Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                Text("${d.name} — ${stageLabel(st)}",
+                    modifier = Modifier.weight(1f).clickable {
+                        if (st == "RENDERED") go(Scr.Result(d.name)) else go(Scr.Progress(d.name))
+                    }.padding(vertical = 6.dp))
+                val terminal = (st == "RENDERED" || st == "NEW" || st.startsWith("FAILED"))
+                if (terminal) {
+                    Text("刪除", modifier = Modifier.clickable {
+                        d.deleteRecursively()
+                        refresh++
+                    }.padding(8.dp))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun NewJobScreen(ctx: Context, jobId: String, go: (Scr) -> Unit) {
+    var lyrics by remember { mutableStateOf("") }
+    var lang by remember { mutableStateOf("Korean") }
+    val langs = listOf("Korean", "Chinese", "English")
+    Column(Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState())) {
+        Text("新工作 $jobId", style = MaterialTheme.typography.titleLarge)
+        Spacer(Modifier.height(8.dp))
+        Text("歌詞（每行一句；可用 「歌詞 || 中文翻譯」）")
+        Spacer(Modifier.height(6.dp))
+        OutlinedTextField(
+            value = lyrics, onValueChange = { lyrics = it },
+            modifier = Modifier.fillMaxWidth().height(240.dp)
+        )
+        Spacer(Modifier.height(6.dp))
+        var q by remember { mutableStateOf("") }
+        var hits by remember { mutableStateOf(listOf<LrcHit>()) }
+        var searching by remember { mutableStateOf(false) }
+        var lrcMsg by remember { mutableStateOf("") }
+        val scope = rememberCoroutineScope()
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            OutlinedTextField(value = q, onValueChange = { q = it },
+                label = { Text("歌名 歌手（LRCLIB 搜尋）") }, modifier = Modifier.weight(1f), singleLine = true)
+            Spacer(Modifier.width(8.dp))
+            Button(enabled = q.isNotBlank() && !searching, onClick = {
+                searching = true; lrcMsg = ""; hits = emptyList()
+                scope.launch {
+                    val r = withContext(Dispatchers.IO) { runCatching { lrclibSearch(q) } }
+                    searching = false
+                    r.onSuccess { hits = it; lrcMsg = if (it.isEmpty()) "搵唔到，改個 keyword 試" else "揀一首（${it.size}）：" }
+                        .onFailure { lrcMsg = "搜尋失敗：" + (it.message ?: "") }
+                }
+            }) { Text(if (searching) "…" else "搜 LRC") }
+        }
+        if (lrcMsg.isNotEmpty()) Text(lrcMsg)
+        hits.forEach { h ->
+            Text("${h.track} — ${h.artist} [${h.dur / 60}:${(h.dur % 60).toString().padStart(2, '0')}]",
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.fillMaxWidth().clickable {
+                    lyrics = h.synced
+                    hits = emptyList()
+                    lrcMsg = "已填入 LRC：${h.track} — ${h.artist}"
+                }.padding(vertical = 6.dp))
+        }
+        Spacer(Modifier.height(8.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            langs.forEach { L ->
+                FilterChip(selected = lang == L, onClick = { lang = L }, label = { Text(L) })
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        Button(onClick = {
+            val jobDir = File(File(ctx.filesDir, "jobs"), jobId)
+            val isLrc = Regex("\\[\\d{1,2}:\\d{2}(\\.\\d+)?]").containsMatchIn(lyrics)
+            if (isLrc) {
+                File(jobDir, "lrc.txt").writeText(lyrics)
+                val lines = lyrics.split("\n")
+                val main = lines.joinToString("\n") { it.substringAfter("]", it).substringBefore("||").trim() }
+                val trans = lines.joinToString("\n") { it.substringAfter("||", "").trim() }
+                File(jobDir, "lyrics.txt").writeText(main)
+                File(jobDir, "trans.txt").writeText(trans)
+            } else {
+                val lines = lyrics.split("\n")
+                val main = lines.joinToString("\n") { it.substringBefore("||").trim() }
+                val trans = lines.joinToString("\n") { it.substringAfter("||", "").trim() }
+                File(jobDir, "lyrics.txt").writeText(main)
+                File(jobDir, "trans.txt").writeText(trans)
+                File(jobDir, "lrc.txt").delete()
+            }
+            File(jobDir, "lang.txt").writeText(lang)
+            val oi = Intent(ctx, JobOrchestrator::class.java)
+            oi.putExtra("job", jobId)
+            ctx.startForegroundService(oi)
+            go(Scr.Progress(jobId))
+        }, enabled = lyrics.isNotBlank()) {
+            Text("開始")
+        }
+        Spacer(Modifier.height(8.dp))
+        Button(onClick = { go(Scr.Home) }) { Text("返回") }
+    }
+}
+
+@Composable
+fun ProgressScreen(ctx: Context, jobId: String, go: (Scr) -> Unit) {
+    var stage by remember { mutableStateOf("…") }
+    var elapsed by remember { mutableStateOf(0) }
+    val t0 = remember { System.currentTimeMillis() }
+    LaunchedEffect(jobId) {
+        while (true) {
+            val jobDir = File(File(ctx.filesDir, "jobs"), jobId)
+            val st = readStage(jobDir)
+            stage = st ?: "INIT"
+            elapsed = ((System.currentTimeMillis() - t0) / 1000).toInt()
+            if (st == "RENDERED") { go(Scr.Result(jobId)); break }
+            if (st != null && st.startsWith("FAILED")) break
+            delay(1000)
+        }
+    }
+    Column(Modifier.fillMaxSize().padding(16.dp)) {
+        Text("處理中… $jobId", style = MaterialTheme.typography.titleLarge)
+        Spacer(Modifier.height(8.dp))
+        Text("階段：${stageLabel(stage)}")
+        Text("已用：${elapsed}s")
+        Spacer(Modifier.height(12.dp))
+        LinearProgressIndicator(Modifier.fillMaxWidth())
+        Spacer(Modifier.height(12.dp))
+        Text("STAGE: $stage", style = MaterialTheme.typography.bodySmall)
+        Spacer(Modifier.height(16.dp))
+        Button(onClick = {
+            ctx.stopService(Intent(ctx, JobOrchestrator::class.java))
+            go(Scr.Home)
+        }) { Text("取消") }
+        Spacer(Modifier.height(8.dp))
+        Button(onClick = { go(Scr.Home) }) { Text("返回主頁") }
+    }
+}
+
+@Composable
+fun ResultScreen(ctx: Context, jobId: String, go: (Scr) -> Unit) {
+    val jobDir = File(File(ctx.filesDir, "jobs"), jobId)
+    val out = File(jobDir, "out.mp4")
+    Column(Modifier.fillMaxSize().padding(16.dp)) {
+        Text("完成 ✓", style = MaterialTheme.typography.headlineSmall)
+        Spacer(Modifier.height(8.dp))
+        Text("job: $jobId")
+        Text("out.mp4: ${out.length() / 1024} KB")
+        Spacer(Modifier.height(16.dp))
+        Button(onClick = {
+            val oi = Intent(ctx, JobOrchestrator::class.java)
+            oi.putExtra("job", jobId)
+            ctx.startForegroundService(oi)
+            go(Scr.Progress(jobId))
+        }) { Text("重新燒錄（跳過分離）") }
+        Spacer(Modifier.height(8.dp))
+        Button(onClick = { go(Scr.Tune(jobId)) }) { Text("字幕微調") }
+        Spacer(Modifier.height(8.dp))
+        var msg by remember { mutableStateOf("") }
+        val scope2 = rememberCoroutineScope()
+        Button(onClick = {
+            scope2.launch {
+                msg = withContext(Dispatchers.IO) {
+                    try {
+                        val values = ContentValues().apply {
+                            put(MediaStore.Video.Media.DISPLAY_NAME, "ktv_$jobId.mp4")
+                            put(MediaStore.Video.Media.MIME_TYPE, "video/mp4")
+                            put(MediaStore.Video.Media.RELATIVE_PATH, "Movies/KTV")
+                            put(MediaStore.Video.Media.IS_PENDING, 1)
+                        }
+                        val uri = ctx.contentResolver.insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, values)
+                        if (uri != null) {
+                            ctx.contentResolver.openOutputStream(uri)?.use { o -> out.inputStream().use { i -> i.copyTo(o) } }
+                            val done = ContentValues().apply { put(MediaStore.Video.Media.IS_PENDING, 0) }
+                            ctx.contentResolver.update(uri, done, null, null)
+                            "已存至 Movies/KTV"
+                        } else "存相簿失敗 (uri null)"
+                    } catch (e: Exception) { "存相簿失敗: ${e.message}" }
+                }
+            }
+        }) { Text("儲存至相簿") }
+        Spacer(Modifier.height(8.dp))
+        Button(onClick = {
+            try {
+                val uri = FileProvider.getUriForFile(ctx, ctx.packageName + ".fileprovider", out)
+                val i = Intent(Intent.ACTION_SEND).apply {
+                    type = "video/mp4"
+                    putExtra(Intent.EXTRA_STREAM, uri)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+                ctx.startActivity(Intent.createChooser(i, "分享"))
+            } catch (e: Exception) { msg = "分享失敗: ${e.message}" }
+        }) { Text("分享影片") }
+        if (msg.isNotEmpty()) Text(msg)
+        Spacer(Modifier.height(8.dp))
+        Button(onClick = { go(Scr.Home) }) { Text("返回主頁") }
+    }
+}
+
+// ---------------- 4b-2b: subtitle tuning (MediaPlayer on mix44.wav) ----------------
+
+data class WRow(var s: Int, var e: Int, val text: String)
+data class LRow(val w0: Int, val w1: Int, var s: Int, var e: Int, val text: String)
+
+@Composable
+fun TuneScreen(ctx: Context, jobId: String, go: (Scr) -> Unit) {
+    val jobDir = File(File(ctx.filesDir, "jobs"), jobId)
+    val words = remember { mutableStateListOf<WRow>() }
+    val lines = remember { mutableStateListOf<LRow>() }
+    var sel by remember { mutableStateOf(0) }
+    var ripple by remember { mutableStateOf(false) }
+    var posMs by remember { mutableStateOf(0) }
+    var playing by remember { mutableStateOf(false) }
+    var ver by remember { mutableStateOf(0) }
+    var key by remember { mutableStateOf(0) }
+    val mp = remember { android.media.MediaPlayer() }
+
+    DisposableEffect(Unit) {
+        onDispose {
+            try { if (mp.isPlaying) mp.stop() } catch (_: Exception) {}
+            try { mp.release() } catch (_: Exception) {}
+        }
+    }
+
+    LaunchedEffect(jobId) {
+        val wl = ArrayList<WRow>()
+        val f = File(jobDir, "align_out.tsv")
+        if (f.exists()) f.readLines().forEach { ln ->
+            val p = ln.split("\t")
+            if (p.size >= 4) wl.add(WRow(p[2].toInt(), p[3].toInt(), p.getOrElse(1) { "" }))
+        }
+        val ll = ArrayList<LRow>()
+        val lf = File(jobDir, "lines.tsv")
+        if (lf.exists()) lf.readLines().forEach { ln ->
+            val p = ln.split("\t")
+            if (p.size >= 6) ll.add(LRow(p[1].toInt(), p[2].toInt(), p[3].toInt(), p[4].toInt(), p[5]))
+        }
+        words.clear(); words.addAll(wl)
+        lines.clear(); lines.addAll(ll)
+        try {
+            val kf = File(jobDir, "key.txt")
+            if (kf.exists()) key = kf.readText().trim().toIntOrNull() ?: 0
+        } catch (_: Exception) {}
+        try {
+            val mix = File(jobDir, "work/mix44.wav")
+            if (mix.exists()) { mp.setDataSource(mix.absolutePath); mp.prepare() }
+        } catch (_: Exception) {}
+    }
+
+    LaunchedEffect(playing) {
+        while (playing) {
+            posMs = try { mp.currentPosition } catch (_: Exception) { 0 }
+            delay(100)
+        }
+    }
+
+    fun applyDelta(delta: Int) {
+        if (lines.isEmpty()) return
+        val i1 = if (ripple) lines.size - 1 else sel
+        for (li in sel..i1) {
+            if (li >= lines.size) break
+            val L = lines[li]
+            for (wi in L.w0 until L.w1) {
+                if (wi >= words.size) break
+                words[wi].s += delta; words[wi].e += delta
+                if (words[wi].s < 0) words[wi].s = 0
+                if (words[wi].e < words[wi].s) words[wi].e = words[wi].s
+            }
+            L.s += delta; L.e += delta
+            if (L.s < 0) L.s = 0
+            if (L.e < L.s) L.e = L.s
+            if (li > 0) {
+                val P = lines[li - 1]
+                val lw = P.w1 - 1
+                if (lw >= 0 && lw < words.size && words[lw].e > L.s) words[lw].e = L.s
+            }
+        }
+        ver++
+    }
+
+    Column(Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState())) {
+        Text("字幕微調 $jobId", style = MaterialTheme.typography.titleLarge)
+        Spacer(Modifier.height(6.dp))
+        Text("pos=${posMs}ms lines=${lines.size} sel=$sel v=$ver")
+        Spacer(Modifier.height(6.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(onClick = {
+                try {
+                    if (mp.isPlaying) { mp.pause(); playing = false } else { mp.start(); playing = true }
+                } catch (_: Exception) {}
+            }) { Text(if (playing) "⏸ 暫停" else "▶ 播原聲") }
+            Button(onClick = {
+                if (lines.isNotEmpty()) applyDelta((posMs - 150) - lines[sel].s)
+            }) { Text("🎯 唱到即按") }
+        }
+        Spacer(Modifier.height(6.dp))
+        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+            Button(onClick = { if (lines.isNotEmpty()) applyDelta(-200) }) { Text("-0.2s") }
+            Spacer(Modifier.width(6.dp))
+            Button(onClick = { if (lines.isNotEmpty()) applyDelta(200) }) { Text("+0.2s") }
+            Spacer(Modifier.width(6.dp))
+            Checkbox(checked = ripple, onCheckedChange = { ripple = it })
+            Text("Ripple")
+        }
+        Spacer(Modifier.height(6.dp))
+        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+            Text("Key ")
+            Button(onClick = { if (key > -12) key -= 1 }) { Text("−1") }
+            Spacer(Modifier.width(6.dp))
+            Text(if (key > 0) "+$key" else "$key")
+            Spacer(Modifier.width(6.dp))
+            Button(onClick = { if (key < 12) key += 1 }) { Text("+1") }
+            Spacer(Modifier.width(6.dp))
+            Button(onClick = { key = 0 }) { Text("重設") }
+        }
+        Spacer(Modifier.height(8.dp))
+        lines.forEachIndexed { i, L ->
+            val dur = L.e - L.s
+            val cps = if (dur > 0) L.text.length * 1000.0 / dur else 999.0
+            val flag = dur < 400 || cps > 10.0
+            val col = when {
+                i == sel -> androidx.compose.ui.graphics.Color(0xFF1565C0)
+                flag -> androidx.compose.ui.graphics.Color.Red
+                else -> androidx.compose.ui.graphics.Color.Unspecified
+            }
+            val mark = if (flag) " ⚠" else ""
+            Text("$i: [${L.s}–${L.e}] ${L.text}$mark",
+                color = col,
+                modifier = Modifier.fillMaxWidth().clickable { sel = i }.padding(vertical = 4.dp))
+        }
+        Spacer(Modifier.height(10.dp))
+        Button(onClick = {
+            val sb = StringBuilder()
+            words.forEachIndexed { i, w ->
+                sb.append(i).append('\t').append(w.text).append('\t').append(w.s).append('\t').append(w.e).append('\n')
+            }
+            File(jobDir, "align_out.tsv").writeText(sb.toString())
+            val lb = StringBuilder()
+            lines.forEachIndexed { i, L ->
+                lb.append(i).append('\t').append(L.w0).append('\t').append(L.w1).append('\t')
+                    .append(L.s).append('\t').append(L.e).append('\t').append(L.text).append('\n')
+            }
+            File(jobDir, "lines.tsv").writeText(lb.toString())
+            File(jobDir, "key.txt").writeText(key.toString())
+            val oi = Intent(ctx, JobOrchestrator::class.java)
+            oi.putExtra("job", jobId)
+            ctx.startForegroundService(oi)
+            go(Scr.Progress(jobId))
+        }) { Text("儲存並重燒") }
+        Spacer(Modifier.height(6.dp))
+        Button(onClick = { go(Scr.Result(jobId)) }) { Text("返回") }
+    }
+}
+
+data class LrcHit(val track: String, val artist: String, val dur: Int, val synced: String)
+
+const val LICENSES = """本 App 使用以下開源元件（全部原封不動使用，除另有註明）：
+
+• Qwen3-ForcedAligner-0.6B — Apache-2.0
+• Qwen3 ASR 分詞 / BPE 詞表 — Apache-2.0
+• demucs.cpp — MIT
+• ONNX Runtime — MIT
+• Silero VAD — MIT
+• Signalsmith Stretch / signalsmith-linear — MIT
+• JTransforms — BSD-2-Clause
+• libopenh264 — BSD-2-Clause
+• FFmpegKitNext / FFmpeg — LGPL-2.1（未修改；源碼 https://github.com/arthenica/ffmpeg-kit-next）
+• Noto Sans CJK — SIL Open Font License 1.1
+• AndroidX / Jetpack Compose / Kotlin — Apache-2.0
+
+詳細授權條文見各專案原始倉庫。"""
+
+fun lrclibSearch(q: String): List<LrcHit> {
+    val u = java.net.URL("https://lrclib.net/api/search?q=" + java.net.URLEncoder.encode(q, "UTF-8"))
+    val c = (u.openConnection() as java.net.HttpURLConnection).apply {
+        connectTimeout = 8000
+        readTimeout = 8000
+        setRequestProperty("User-Agent", "KtvApp/0.1")
+    }
+    val body = c.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+    val arr = org.json.JSONArray(body)
+    val out = ArrayList<LrcHit>()
+    for (i in 0 until arr.length()) {
+        val o = arr.getJSONObject(i)
+        val syn = o.optString("syncedLyrics", "")
+        if (syn.isBlank()) continue
+        out.add(LrcHit(o.optString("trackName"), o.optString("artistName"), o.optInt("duration"), syn))
+        if (out.size >= 5) break
+    }
+    return out
+}

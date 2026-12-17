@@ -1,0 +1,80 @@
+apply plugin: 'com.android.application'
+apply plugin: 'org.jetbrains.kotlin.android'
+apply plugin: 'org.jetbrains.kotlin.plugin.compose'
+
+android {
+    namespace 'com.ktv.app'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId "com.ktv.app"
+        minSdk 29
+        targetSdk 36
+        versionCode 1
+        versionName "0.1.0"
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    flavorDimensions "dist"
+    productFlavors {
+        play { dimension "dist" }
+        full { dimension "dist"; applicationIdSuffix ".full" }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+    kotlinOptions { jvmTarget = '11' }
+
+    buildFeatures { compose true }
+
+    packaging {
+        jniLibs { useLegacyPackaging = true }
+    }
+
+
+
+    signingConfigs {
+        if (project.hasProperty('testStore')) {
+            create("release") {
+                storeFile file(project.property('testStore'))
+                storePassword project.property('testStorePass')
+                keyAlias project.property('testKeyAlias')
+                keyPassword project.property('testStorePass')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (project.hasProperty('testStore')) signingConfig signingConfigs.release
+        }
+    }
+
+    sourceSets {
+        main {
+            if (project.hasProperty('embedModels')) {
+                assets.srcDirs += [project.findProperty('embedModelsPath') ?: "${rootProject.projectDir}/ftl_assets"]
+            }
+        }
+    }
+
+    if (project.hasProperty('withAssetPack')) {
+        assetPacks = [":asset_pack"]
+    }
+}
+
+dependencies {
+    implementation project(':ffmpeg-kit-next-android-lib')
+    implementation 'com.microsoft.onnxruntime:onnxruntime-android:1.32.0'
+    implementation 'com.github.wendykierp:JTransforms:3.1'
+    implementation platform('androidx.compose:compose-bom:2024.10.01')
+    implementation 'androidx.compose.ui:ui'
+    implementation 'androidx.compose.material3:material3'
+    implementation 'androidx.activity:activity-compose:1.9.3'
+    implementation 'androidx.core:core-ktx:1.13.1'
+    androidTestImplementation 'androidx.test.ext:junit:1.2.1'
+    androidTestImplementation 'androidx.test:runner:1.6.2'
+    androidTestImplementation 'androidx.test:rules:1.6.1'
+}

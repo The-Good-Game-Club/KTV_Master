@@ -1,0 +1,8 @@
+# 0) list encoders
+-hide_banner -encoders
+# 1) libopenh264 software encoder (new fallback)
+-y -i {dir}/in.mp4 -t 3 -vf "subtitles={dir}/test.ass:fontsdir={dir}/fonts" -c:v libopenh264 -b:v 4M -an {dir}/o7.mp4
+# 2) libopenh264 + audio
+-y -i {dir}/in.mp4 -t 3 -vf "subtitles={dir}/test.ass:fontsdir={dir}/fonts" -c:v libopenh264 -b:v 4M -c:a aac -b:a 256k {dir}/o8.mp4
+# 3) control: mpeg4 software with subs
+-y -i {dir}/in.mp4 -t 3 -vf "subtitles={dir}/test.ass:fontsdir={dir}/fonts" -c:v mpeg4 -q:v 3 -an {dir}/o6.mp4

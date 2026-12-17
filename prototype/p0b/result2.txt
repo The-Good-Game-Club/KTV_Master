@@ -1,0 +1,33 @@
+dir=/storage/emulated/0/Android/data/com.ktv.p0b/files/ktvtest
+=== A_libass_mpeg4 ===
+cmd=-y -i /storage/emulated/0/Android/data/com.ktv.p0b/files/ktvtest/in.mp4 -vf "subtitles=/storage/emulated/0/Android/data/com.ktv.p0b/files/ktvtest/test.ass:fontsdir=/storage/emulated/0/Android/data/com.ktv.p0b/files/ktvtest/fonts" -c:a aac -b:a 256k -c:v mpeg4 -q:v 3 /storage/emulated/0/Android/data/com.ktv.p0b/files/ktvtest/out_mpeg4.mp4
+rc=0 success=true ms=3198
+output_tail:
+    Side data:
+      CPB properties: bitrate max/min/avg: 0/0/200000 buffer size: 0 vbv_delay: N/A
+  Stream #0:1(und): Audio: aac (mp4a / 0x6134706D), 48000 Hz, stereo, fltp, 256 kb/s (default)
+    Metadata:
+      encoder         : Lavc63.1.102 aac
+      handler_name    : SoundHandler
+frame=   22 fps=0.0 q=3.0 size=       0KiB time=00:00:01.32 bitrate=   0.3kbits/s speed=2.64x elapsed=0:00:00.50    [Parsed_subtitles_0 @ 0x72b22b2f6600] fontselect: (Microsoft JhengHei, 400, 0) -> MicrosoftJhengHeiRegular, 0, MicrosoftJhengHeiRegular[Parsed_subtitles_0 @ 0x72b22b2f6600] 
+frame=  135 fps=134 q=3.0 size=    1280KiB time=00:00:05.03 bitrate=2082.8kbits/s speed=5.01x elapsed=0:00:01.00    [Parsed_subtitles_0 @ 0x72b22b2f6600] Glyph 0xC548 not found, selecting one more font for (Microsoft JhengHei, 400, 0)[Parsed_subtitles_0 @ 0x72b22b2f6600] 
+[Parsed_subtitles_0 @ 0x72b22b2f6600] fontselect: (Microsoft JhengHei, 400, 0) -> /system/fonts/NotoSansCJK-Regular.ttc, 2, NotoSansCJKSC-Regular[Parsed_subtitles_0 @ 0x72b22b2f6600] 
+frame=  246 fps=163 q=3.0 size=    2304KiB time=00:00:08.76 bitrate=2152.7kbits/s speed=5.82x elapsed=0:00:01.50    [out#0/mp4 @ 0x72b22b2f01c0] video:2847KiB audio:310KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: 0.316280%
+frame=  300 fps=174 q=3.0 Lsize=    3166KiB time=00:00:10.04 bitrate=2582.8kbits/s speed=5.82x elapsed=0:00:01.72    
+[aac @ 0x72b1fb3b7700] Qavg: 1218.252
+=== B_mediacodec ===
+cmd=-y -i /storage/emulated/0/Android/data/com.ktv.p0b/files/ktvtest/in.mp4 -vf "subtitles=/storage/emulated/0/Android/data/com.ktv.p0b/files/ktvtest/test.ass:fontsdir=/storage/emulated/0/Android/data/com.ktv.p0b/files/ktvtest/fonts" -c:a aac -b:a 256k -c:v h264_mediacodec -pix_fmt nv12 -b:v 8M /storage/emulated/0/Android/data/com.ktv.p0b/files/ktvtest/out_mc.mp4
+rc=1 success=false ms=709
+output_tail:
+  Stream #0:1(und): Audio: aac (mp4a / 0x6134706D), 48000 Hz, stereo, fltp, 256 kb/s (default)
+    Metadata:
+      encoder         : Lavc63.1.102 aac
+      handler_name    : SoundHandler
+[vost#0:0/h264_mediacodec @ 0x72b1ab301500] [enc:h264_mediacodec @ 0x72b1cb2fa540] Error submitting video frame to the encoder
+[vost#0:0/h264_mediacodec @ 0x72b1ab301500] [enc:h264_mediacodec @ 0x72b1cb2fa540] Error flushing encoder: Try again
+[vost#0:0/h264_mediacodec @ 0x72b1ab301500] Task finished with error code: -11 (Try again)
+[vost#0:0/h264_mediacodec @ 0x72b1ab301500] Terminating thread with return code -11 (Try again)
+[out#0/mp4 @ 0x72b22b2f2040] video:0KiB audio:23KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: 4.379188%
+frame=    0 fps=0.0 q=0.0 Lsize=      24KiB time=00:00:00.76 bitrate= 254.7kbits/s speed=1.86x elapsed=0:00:00.41    
+[aac @ 0x72b1fb3ae480] Qavg: 262.069
+Conversion failed!

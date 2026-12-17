@@ -1,0 +1,57 @@
+dir=/storage/emulated/0/Android/data/com.ktv.p0b/files/ktvtest
+=== CMD 1 ===
+-hide_banner -encoders
+rc=0 success=true ms=72
+tail:
+ S..... ass                  
+ S..... dvbsub                (codec dvb_subtitle)
+ S..... dvdsub                (codec dvd_subtitle)
+ S..... mov_text             
+ S..... srt                   (codec subrip)
+ S..... subrip               
+ S..... text                 
+ S..... ttml                 
+ S..... webvtt               
+ S..... xsub                 
+=== CMD 2 ===
+-y -i /storage/emulated/0/Android/data/com.ktv.p0b/files/ktvtest/in.mp4 -t 3 -vf "subtitles=/storage/emulated/0/Android/data/com.ktv.p0b/files/ktvtest/test.ass:fontsdir=/storage/emulated/0/Android/data/com.ktv.p0b/files/ktvtest/fonts" -c:v libopenh264 -b:v 4M -an /storage/emulated/0/Android/data/com.ktv.p0b/files/ktvtest/o7.mp4
+rc=0 success=true ms=2296
+tail:
+    encoder         : Lavf63.1.102
+  Stream #0:0(und): Video: h264 (avc1 / 0x31637661), yuv420p(tv, bt709, progressive), 1280x720, q=2-31, 4000 kb/s, 29.97 fps, 30k tbn (default)
+    Metadata:
+      encoder         : Lavc63.1.102 libopenh264
+      handler_name    : VideoHandler
+    Side data:
+      CPB properties: bitrate max/min/avg: 4000000/0/4000000 buffer size: 0 vbv_delay: N/A
+frame=   20 fps=0.0 q=-0.0 size=       0KiB time=00:00:00.70 bitrate=   0.5kbits/s speed= 1.4x elapsed=0:00:00.50    [Parsed_subtitles_0 @ 0x72b22b2f8c40] fontselect: (Microsoft JhengHei, 400, 0) -> MicrosoftJhengHeiRegular, 0, MicrosoftJhengHeiRegular[Parsed_subtitles_0 @ 0x72b22b2f8c40] 
+frame=   73 fps= 73 q=-0.0 size=     768KiB time=00:00:02.46 bitrate=2548.2kbits/s speed=2.46x elapsed=0:00:01.00    [out#0/mp4 @ 0x72b22b2efa00] video:947KiB audio:0KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: 0.131201%
+frame=   89 fps= 79 q=-0.0 Lsize=     948KiB time=00:00:03.00 bitrate=2586.2kbits/s speed=2.67x elapsed=0:00:01.12    
+=== CMD 3 ===
+-y -i /storage/emulated/0/Android/data/com.ktv.p0b/files/ktvtest/in.mp4 -t 3 -vf "subtitles=/storage/emulated/0/Android/data/com.ktv.p0b/files/ktvtest/test.ass:fontsdir=/storage/emulated/0/Android/data/com.ktv.p0b/files/ktvtest/fonts" -c:v libopenh264 -b:v 4M -c:a aac -b:a 256k /storage/emulated/0/Android/data/com.ktv.p0b/files/ktvtest/o8.mp4
+rc=0 success=true ms=1269
+tail:
+    Side data:
+      CPB properties: bitrate max/min/avg: 4000000/0/4000000 buffer size: 0 vbv_delay: N/A
+  Stream #0:1(und): Audio: aac (mp4a / 0x6134706D), 48000 Hz, stereo, fltp, 256 kb/s (default)
+    Metadata:
+      encoder         : Lavc63.1.102 aac
+      handler_name    : SoundHandler
+[Parsed_subtitles_0 @ 0x72b22b2f6600] fontselect: (Microsoft JhengHei, 400, 0) -> MicrosoftJhengHeiRegular, 0, MicrosoftJhengHeiRegular[Parsed_subtitles_0 @ 0x72b22b2f6600] 
+frame=   27 fps=0.0 q=-0.0 size=       0KiB time=00:00:01.53 bitrate=   0.2kbits/s speed=3.06x elapsed=0:00:00.50    frame=   82 fps= 82 q=-0.0 size=     768KiB time=00:00:02.76 bitrate=2271.9kbits/s speed=2.76x elapsed=0:00:01.00    [out#0/mp4 @ 0x72b22b2eed80] video:947KiB audio:92KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: 0.380903%
+frame=   89 fps= 84 q=-0.0 Lsize=    1043KiB time=00:00:03.00 bitrate=2845.4kbits/s speed=2.83x elapsed=0:00:01.06    
+[aac @ 0x72b1fb3b5480] Qavg: 497.455
+=== CMD 4 ===
+-y -i /storage/emulated/0/Android/data/com.ktv.p0b/files/ktvtest/in.mp4 -t 3 -vf "subtitles=/storage/emulated/0/Android/data/com.ktv.p0b/files/ktvtest/test.ass:fontsdir=/storage/emulated/0/Android/data/com.ktv.p0b/files/ktvtest/fonts" -c:v mpeg4 -q:v 3 -an /storage/emulated/0/Android/data/com.ktv.p0b/files/ktvtest/o6.mp4
+rc=0 success=true ms=699
+tail:
+    encoder         : Lavf63.1.102
+  Stream #0:0(und): Video: mpeg4 (mp4v / 0x7634706D), yuv420p(tv, bt709, progressive), 1280x720, q=2-31, 200 kb/s, 29.97 fps, 30k tbn (default)
+    Metadata:
+      encoder         : Lavc63.1.102 mpeg4
+      handler_name    : VideoHandler
+    Side data:
+      CPB properties: bitrate max/min/avg: 0/0/200000 buffer size: 0 vbv_delay: N/A
+[Parsed_subtitles_0 @ 0x72b22b2f0e40] fontselect: (Microsoft JhengHei, 400, 0) -> MicrosoftJhengHeiRegular, 0, MicrosoftJhengHeiRegular[Parsed_subtitles_0 @ 0x72b22b2f0e40] 
+[out#0/mp4 @ 0x72b22b2f1bc0] video:765KiB audio:0KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: 0.172360%
+frame=   89 fps=0.0 q=3.0 Lsize=     766KiB time=00:00:03.00 bitrate=2090.2kbits/s speed=5.93x elapsed=0:00:00.50    

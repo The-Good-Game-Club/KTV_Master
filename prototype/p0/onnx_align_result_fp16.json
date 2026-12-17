@@ -1,0 +1,692 @@
+{
+ "T0": 30.0,
+ "T1": 72.0,
+ "words": [
+  "再",
+  "難",
+  "再",
+  "苦",
+  "把",
+  "它",
+  "熬",
+  "成",
+  "了",
+  "灑",
+  "脫",
+  "學",
+  "會",
+  "寬",
+  "容",
+  "才",
+  "懂",
+  "溫",
+  "柔",
+  "是",
+  "遼",
+  "闊",
+  "眾",
+  "聲",
+  "喧",
+  "譁",
+  "依",
+  "然",
+  "前",
+  "行",
+  "不",
+  "反",
+  "駁",
+  "選",
+  "擇",
+  "自",
+  "己",
+  "負",
+  "責",
+  "我",
+  "拒",
+  "絕",
+  "不",
+  "像",
+  "我",
+  "當",
+  "幾",
+  "片",
+  "黃",
+  "葉",
+  "墜",
+  "落"
+ ],
+ "suffix": "fp16",
+ "pt": [
+  {
+   "text": "再",
+   "start_time": 400,
+   "end_time": 560
+  },
+  {
+   "text": "難",
+   "start_time": 960,
+   "end_time": 1120
+  },
+  {
+   "text": "再",
+   "start_time": 1440,
+   "end_time": 1600
+  },
+  {
+   "text": "苦",
+   "start_time": 2560,
+   "end_time": 2560
+  },
+  {
+   "text": "把",
+   "start_time": 5440,
+   "end_time": 5520
+  },
+  {
+   "text": "它",
+   "start_time": 5520,
+   "end_time": 5520
+  },
+  {
+   "text": "熬",
+   "start_time": 5520,
+   "end_time": 6000
+  },
+  {
+   "text": "成",
+   "start_time": 6080,
+   "end_time": 6240
+  },
+  {
+   "text": "了",
+   "start_time": 6400,
+   "end_time": 6640
+  },
+  {
+   "text": "灑",
+   "start_time": 6640,
+   "end_time": 6880
+  },
+  {
+   "text": "脫",
+   "start_time": 7200,
+   "end_time": 7280
+  },
+  {
+   "text": "學",
+   "start_time": 8720,
+   "end_time": 8960
+  },
+  {
+   "text": "會",
+   "start_time": 9040,
+   "end_time": 9280
+  },
+  {
+   "text": "寬",
+   "start_time": 9280,
+   "end_time": 9440
+  },
+  {
+   "text": "容",
+   "start_time": 9840,
+   "end_time": 10000
+  },
+  {
+   "text": "才",
+   "start_time": 10080,
+   "end_time": 10240
+  },
+  {
+   "text": "懂",
+   "start_time": 10640,
+   "end_time": 11360
+  },
+  {
+   "text": "溫",
+   "start_time": 11360,
+   "end_time": 11440
+  },
+  {
+   "text": "柔",
+   "start_time": 11840,
+   "end_time": 11920
+  },
+  {
+   "text": "是",
+   "start_time": 12080,
+   "end_time": 12240
+  },
+  {
+   "text": "遼",
+   "start_time": 12480,
+   "end_time": 12480
+  },
+  {
+   "text": "闊",
+   "start_time": 16240,
+   "end_time": 16240
+  },
+  {
+   "text": "眾",
+   "start_time": 16240,
+   "end_time": 16320
+  },
+  {
+   "text": "聲",
+   "start_time": 16720,
+   "end_time": 17200
+  },
+  {
+   "text": "喧",
+   "start_time": 17200,
+   "end_time": 17920
+  },
+  {
+   "text": "譁",
+   "start_time": 18512,
+   "end_time": 19104
+  },
+  {
+   "text": "依",
+   "start_time": 19696,
+   "end_time": 20288
+  },
+  {
+   "text": "然",
+   "start_time": 20880,
+   "end_time": 20960
+  },
+  {
+   "text": "前",
+   "start_time": 21120,
+   "end_time": 21280
+  },
+  {
+   "text": "行",
+   "start_time": 21760,
+   "end_time": 22400
+  },
+  {
+   "text": "不",
+   "start_time": 22400,
+   "end_time": 22480
+  },
+  {
+   "text": "反",
+   "start_time": 22640,
+   "end_time": 22720
+  },
+  {
+   "text": "駁",
+   "start_time": 22720,
+   "end_time": 24240
+  },
+  {
+   "text": "選",
+   "start_time": 24480,
+   "end_time": 24800
+  },
+  {
+   "text": "擇",
+   "start_time": 24800,
+   "end_time": 25040
+  },
+  {
+   "text": "自",
+   "start_time": 25040,
+   "end_time": 25520
+  },
+  {
+   "text": "己",
+   "start_time": 25600,
+   "end_time": 25840
+  },
+  {
+   "text": "負",
+   "start_time": 27040,
+   "end_time": 27520
+  },
+  {
+   "text": "責",
+   "start_time": 27600,
+   "end_time": 27840
+  },
+  {
+   "text": "我",
+   "start_time": 27840,
+   "end_time": 27840
+  },
+  {
+   "text": "拒",
+   "start_time": 27840,
+   "end_time": 27840
+  },
+  {
+   "text": "絕",
+   "start_time": 27840,
+   "end_time": 28560
+  },
+  {
+   "text": "不",
+   "start_time": 28560,
+   "end_time": 28640
+  },
+  {
+   "text": "像",
+   "start_time": 28960,
+   "end_time": 29200
+  },
+  {
+   "text": "我",
+   "start_time": 29360,
+   "end_time": 32240
+  },
+  {
+   "text": "當",
+   "start_time": 34640,
+   "end_time": 34800
+  },
+  {
+   "text": "幾",
+   "start_time": 34880,
+   "end_time": 34960
+  },
+  {
+   "text": "片",
+   "start_time": 35440,
+   "end_time": 35520
+  },
+  {
+   "text": "黃",
+   "start_time": 35680,
+   "end_time": 39360
+  },
+  {
+   "text": "葉",
+   "start_time": 39360,
+   "end_time": 39360
+  },
+  {
+   "text": "墜",
+   "start_time": 40320,
+   "end_time": 40400
+  },
+  {
+   "text": "落",
+   "start_time": 40400,
+   "end_time": 40400
+  }
+ ],
+ "onnx": [
+  {
+   "text": "再",
+   "start_time": 400,
+   "end_time": 560
+  },
+  {
+   "text": "難",
+   "start_time": 960,
+   "end_time": 1120
+  },
+  {
+   "text": "再",
+   "start_time": 1440,
+   "end_time": 1600
+  },
+  {
+   "text": "苦",
+   "start_time": 2560,
+   "end_time": 2560
+  },
+  {
+   "text": "把",
+   "start_time": 5440,
+   "end_time": 5520
+  },
+  {
+   "text": "它",
+   "start_time": 5520,
+   "end_time": 5520
+  },
+  {
+   "text": "熬",
+   "start_time": 5520,
+   "end_time": 6000
+  },
+  {
+   "text": "成",
+   "start_time": 6080,
+   "end_time": 6240
+  },
+  {
+   "text": "了",
+   "start_time": 6240,
+   "end_time": 6640
+  },
+  {
+   "text": "灑",
+   "start_time": 6640,
+   "end_time": 6880
+  },
+  {
+   "text": "脫",
+   "start_time": 7200,
+   "end_time": 7280
+  },
+  {
+   "text": "學",
+   "start_time": 8720,
+   "end_time": 9040
+  },
+  {
+   "text": "會",
+   "start_time": 9040,
+   "end_time": 9280
+  },
+  {
+   "text": "寬",
+   "start_time": 9280,
+   "end_time": 9440
+  },
+  {
+   "text": "容",
+   "start_time": 9840,
+   "end_time": 10000
+  },
+  {
+   "text": "才",
+   "start_time": 10080,
+   "end_time": 10240
+  },
+  {
+   "text": "懂",
+   "start_time": 10640,
+   "end_time": 10720
+  },
+  {
+   "text": "溫",
+   "start_time": 11360,
+   "end_time": 11440
+  },
+  {
+   "text": "柔",
+   "start_time": 11840,
+   "end_time": 11920
+  },
+  {
+   "text": "是",
+   "start_time": 12080,
+   "end_time": 12240
+  },
+  {
+   "text": "遼",
+   "start_time": 12480,
+   "end_time": 12480
+  },
+  {
+   "text": "闊",
+   "start_time": 16240,
+   "end_time": 16240
+  },
+  {
+   "text": "眾",
+   "start_time": 16240,
+   "end_time": 16320
+  },
+  {
+   "text": "聲",
+   "start_time": 16720,
+   "end_time": 17200
+  },
+  {
+   "text": "喧",
+   "start_time": 17200,
+   "end_time": 17360
+  },
+  {
+   "text": "譁",
+   "start_time": 20960,
+   "end_time": 20960
+  },
+  {
+   "text": "依",
+   "start_time": 20960,
+   "end_time": 20960
+  },
+  {
+   "text": "然",
+   "start_time": 20960,
+   "end_time": 21040
+  },
+  {
+   "text": "前",
+   "start_time": 21120,
+   "end_time": 21760
+  },
+  {
+   "text": "行",
+   "start_time": 21760,
+   "end_time": 22400
+  },
+  {
+   "text": "不",
+   "start_time": 22400,
+   "end_time": 22480
+  },
+  {
+   "text": "反",
+   "start_time": 22640,
+   "end_time": 22720
+  },
+  {
+   "text": "駁",
+   "start_time": 22720,
+   "end_time": 24240
+  },
+  {
+   "text": "選",
+   "start_time": 24480,
+   "end_time": 24800
+  },
+  {
+   "text": "擇",
+   "start_time": 24800,
+   "end_time": 25040
+  },
+  {
+   "text": "自",
+   "start_time": 25040,
+   "end_time": 25520
+  },
+  {
+   "text": "己",
+   "start_time": 25600,
+   "end_time": 25840
+  },
+  {
+   "text": "負",
+   "start_time": 27040,
+   "end_time": 27520
+  },
+  {
+   "text": "責",
+   "start_time": 27600,
+   "end_time": 27840
+  },
+  {
+   "text": "我",
+   "start_time": 27840,
+   "end_time": 27840
+  },
+  {
+   "text": "拒",
+   "start_time": 27840,
+   "end_time": 27840
+  },
+  {
+   "text": "絕",
+   "start_time": 27840,
+   "end_time": 28560
+  },
+  {
+   "text": "不",
+   "start_time": 28560,
+   "end_time": 28960
+  },
+  {
+   "text": "像",
+   "start_time": 28960,
+   "end_time": 29200
+  },
+  {
+   "text": "我",
+   "start_time": 29360,
+   "end_time": 32240
+  },
+  {
+   "text": "當",
+   "start_time": 34640,
+   "end_time": 34800
+  },
+  {
+   "text": "幾",
+   "start_time": 34960,
+   "end_time": 35040
+  },
+  {
+   "text": "片",
+   "start_time": 35440,
+   "end_time": 35520
+  },
+  {
+   "text": "黃",
+   "start_time": 35680,
+   "end_time": 39440
+  },
+  {
+   "text": "葉",
+   "start_time": 39840,
+   "end_time": 40000
+  },
+  {
+   "text": "墜",
+   "start_time": 40320,
+   "end_time": 40400
+  },
+  {
+   "text": "落",
+   "start_time": 40400,
+   "end_time": 40400
+  }
+ ],
+ "slot_agree": 0.7980769230769231,
+ "slot_diff_ms": [
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  960.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  160.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  80.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  640.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  240.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  560.0,
+  800.0,
+  80.0,
+  3520.0,
+  320.0,
+  80.0,
+  80.0,
+  0.0,
+  480.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  4880.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  320.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  80.0,
+  80.0,
+  0.0,
+  0.0,
+  0.0,
+  80.0,
+  480.0,
+  1120.0,
+  0.0,
+  0.0,
+  2480.0,
+  0.0
+ ],
+ "logits_mean_abs_diff": 0.1605236977338791,
+ "logits_max_abs_diff": 3.42405366897583
+}

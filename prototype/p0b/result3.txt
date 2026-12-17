@@ -1,0 +1,99 @@
+dir=/storage/emulated/0/Android/data/com.ktv.p0b/files/ktvtest
+=== CMD 1 ===
+-hide_banner -encoders
+rc=0 success=true ms=175
+tail:
+ S..... ass                  
+ S..... dvbsub                (codec dvb_subtitle)
+ S..... dvdsub                (codec dvd_subtitle)
+ S..... mov_text             
+ S..... srt                   (codec subrip)
+ S..... subrip               
+ S..... text                 
+ S..... ttml                 
+ S..... webvtt               
+ S..... xsub                 
+=== CMD 2 ===
+-y -i /storage/emulated/0/Android/data/com.ktv.p0b/files/ktvtest/in.mp4 -t 3 -vf "subtitles=/storage/emulated/0/Android/data/com.ktv.p0b/files/ktvtest/test.ass:fontsdir=/storage/emulated/0/Android/data/com.ktv.p0b/files/ktvtest/fonts" -c:v h264_mediacodec -pix_fmt nv12 -b:v 8M -an /storage/emulated/0/Android/data/com.ktv.p0b/files/ktvtest/o1.mp4
+rc=1 success=false ms=1601
+tail:
+      encoder         : Lavc63.1.102 h264_mediacodec
+      handler_name    : VideoHandler
+[vost#0:0/h264_mediacodec @ 0x72b1ab2f3100] [enc:h264_mediacodec @ 0x72b1cb309c00] Error submitting video frame to the encoder
+[vost#0:0/h264_mediacodec @ 0x72b1ab2f3100] [enc:h264_mediacodec @ 0x72b1cb309c00] Error flushing encoder: Try again
+[vost#0:0/h264_mediacodec @ 0x72b1ab2f3100] Task finished with error code: -11 (Try again)
+[vost#0:0/h264_mediacodec @ 0x72b1ab2f3100] Terminating thread with return code -11 (Try again)
+[out#0/mp4 @ 0x72b22b2f0f40] video:0KiB audio:0KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: unknown
+[out#0/mp4 @ 0x72b22b2f0f40] Output file is empty, nothing was encoded(check -ss / -t / -frames parameters if used)
+frame=    0 fps=0.0 q=0.0 Lsize=       0KiB time=N/A bitrate=N/A speed=N/A elapsed=0:00:00.50    
+Conversion failed!
+=== CMD 3 ===
+-y -i /storage/emulated/0/Android/data/com.ktv.p0b/files/ktvtest/in.mp4 -t 3 -vf "subtitles=/storage/emulated/0/Android/data/com.ktv.p0b/files/ktvtest/test.ass:fontsdir=/storage/emulated/0/Android/data/com.ktv.p0b/files/ktvtest/fonts" -c:v h264_mediacodec -pix_fmt yuv420p -b:v 8M -an /storage/emulated/0/Android/data/com.ktv.p0b/files/ktvtest/o2.mp4
+rc=0 success=true ms=710
+tail:
+    compatible_brands: isomiso2avc1mp41
+    description     : Packed by Bilibili XCoder v2.0.2
+    encoder         : Lavf63.1.102
+  Stream #0:0(und): Video: h264 (avc1 / 0x31637661), yuv420p(tv, bt709, progressive), 1280x720, q=2-31, 8000 kb/s, 29.97 fps, 30k tbn (default)
+    Metadata:
+      encoder         : Lavc63.1.102 h264_mediacodec
+      handler_name    : VideoHandler
+[out#0/mp4 @ 0x72b22b2efe80] video:0KiB audio:0KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: unknown
+[out#0/mp4 @ 0x72b22b2efe80] Output file is empty, nothing was encoded(check -ss / -t / -frames parameters if used)
+frame=    0 fps=0.0 q=0.0 Lsize=       0KiB time=N/A bitrate=N/A speed=N/A elapsed=0:00:00.38    
+=== CMD 4 ===
+-y -i /storage/emulated/0/Android/data/com.ktv.p0b/files/ktvtest/in.mp4 -t 3 -vf "subtitles=/storage/emulated/0/Android/data/com.ktv.p0b/files/ktvtest/test.ass:fontsdir=/storage/emulated/0/Android/data/com.ktv.p0b/files/ktvtest/fonts},scale=640:360" -c:v h264_mediacodec -profile:v baseline -level 3.1 -pix_fmt nv12 -b:v 2M -an /storage/emulated/0/Android/data/com.ktv.p0b/files/ktvtest/o3.mp4
+rc=0 success=true ms=529
+tail:
+    compatible_brands: isomiso2avc1mp41
+    description     : Packed by Bilibili XCoder v2.0.2
+    encoder         : Lavf63.1.102
+  Stream #0:0(und): Video: h264 (avc1 / 0x31637661), nv12(tv, bt709, progressive), 640x360, q=2-31, 2000 kb/s, 29.97 fps, 30k tbn (default)
+    Metadata:
+      encoder         : Lavc63.1.102 h264_mediacodec
+      handler_name    : VideoHandler
+[out#0/mp4 @ 0x72b22b2f8340] video:0KiB audio:0KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: unknown
+[out#0/mp4 @ 0x72b22b2f8340] Output file is empty, nothing was encoded(check -ss / -t / -frames parameters if used)
+frame=    0 fps=0.0 q=0.0 Lsize=       0KiB time=N/A bitrate=N/A speed=N/A elapsed=0:00:00.29    
+=== CMD 5 ===
+-y -i /storage/emulated/0/Android/data/com.ktv.p0b/files/ktvtest/in.mp4 -t 3 -vf "subtitles=/storage/emulated/0/Android/data/com.ktv.p0b/files/ktvtest/test.ass:fontsdir=/storage/emulated/0/Android/data/com.ktv.p0b/files/ktvtest/fonts" -c:v h264_mediacodec -b:v 8M -an /storage/emulated/0/Android/data/com.ktv.p0b/files/ktvtest/o4.mp4
+rc=0 success=true ms=531
+tail:
+    compatible_brands: isomiso2avc1mp41
+    description     : Packed by Bilibili XCoder v2.0.2
+    encoder         : Lavf63.1.102
+  Stream #0:0(und): Video: h264 (avc1 / 0x31637661), yuv420p(tv, bt709, progressive), 1280x720, q=2-31, 8000 kb/s, 29.97 fps, 30k tbn (default)
+    Metadata:
+      encoder         : Lavc63.1.102 h264_mediacodec
+      handler_name    : VideoHandler
+[out#0/mp4 @ 0x72b22b2f7240] video:0KiB audio:0KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: unknown
+[out#0/mp4 @ 0x72b22b2f7240] Output file is empty, nothing was encoded(check -ss / -t / -frames parameters if used)
+frame=    0 fps=0.0 q=0.0 Lsize=       0KiB time=N/A bitrate=N/A speed=N/A elapsed=0:00:00.31    
+=== CMD 6 ===
+-y -i /storage/emulated/0/Android/data/com.ktv.p0b/files/ktvtest/in.mp4 -t 3 -vf "subtitles=/storage/emulated/0/Android/data/com.ktv.p0b/files/ktvtest/test.ass:fontsdir=/storage/emulated/0/Android/data/com.ktv.p0b/files/ktvtest/fonts" -c:v mpeg4_mediacodec -b:v 4M -an /storage/emulated/0/Android/data/com.ktv.p0b/files/ktvtest/o5.mp4
+rc=1 success=false ms=503
+tail:
+[vost#0:0/mpeg4_mediacodec @ 0x72b1ab2e7580] [enc:mpeg4_mediacodec @ 0x72b1cb2fca80] Error while opening encoder - maybe incorrect parameters such as bit_rate, rate, width or height.
+[vf#0:0 @ 0x72b13b3d6a40] Error sending frames to consumers: Generic error in an external library
+[vf#0:0 @ 0x72b13b3d6a40] Task finished with error code: -542398533 (Generic error in an external library)
+[vf#0:0 @ 0x72b13b3d6a40] Terminating thread with return code -542398533 (Generic error in an external library)
+[vost#0:0/mpeg4_mediacodec @ 0x72b1ab2e7580] [enc:mpeg4_mediacodec @ 0x72b1cb2fca80] Could not open encoder before EOF
+[vost#0:0/mpeg4_mediacodec @ 0x72b1ab2e7580] Task finished with error code: -22 (Invalid argument)
+[vost#0:0/mpeg4_mediacodec @ 0x72b1ab2e7580] Terminating thread with return code -22 (Invalid argument)
+[out#0/mp4 @ 0x72b22b2f8f80] Nothing was written into output file, because at least one of its streams received no packets.
+frame=    0 fps=0.0 q=0.0 Lsize=       0KiB time=N/A bitrate=N/A speed=N/A elapsed=0:00:00.28    
+Conversion failed!
+=== CMD 7 ===
+-y -i /storage/emulated/0/Android/data/com.ktv.p0b/files/ktvtest/in.mp4 -t 3 -vf "subtitles=/storage/emulated/0/Android/data/com.ktv.p0b/files/ktvtest/test.ass:fontsdir=/storage/emulated/0/Android/data/com.ktv.p0b/files/ktvtest/fonts" -c:v mpeg4 -q:v 3 -an /storage/emulated/0/Android/data/com.ktv.p0b/files/ktvtest/o6.mp4
+rc=0 success=true ms=732
+tail:
+    encoder         : Lavf63.1.102
+  Stream #0:0(und): Video: mpeg4 (mp4v / 0x7634706D), yuv420p(tv, bt709, progressive), 1280x720, q=2-31, 200 kb/s, 29.97 fps, 30k tbn (default)
+    Metadata:
+      encoder         : Lavc63.1.102 mpeg4
+      handler_name    : VideoHandler
+    Side data:
+      CPB properties: bitrate max/min/avg: 0/0/200000 buffer size: 0 vbv_delay: N/A
+[Parsed_subtitles_0 @ 0x72b22b2f4300] fontselect: (Microsoft JhengHei, 400, 0) -> MicrosoftJhengHeiRegular, 0, MicrosoftJhengHeiRegular[Parsed_subtitles_0 @ 0x72b22b2f4300] 
+frame=   84 fps=0.0 q=3.0 size=     512KiB time=00:00:02.83 bitrate=1479.0kbits/s speed=5.66x elapsed=0:00:00.50    [out#0/mp4 @ 0x72b22b2f2a40] video:765KiB audio:0KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: 0.172360%
+frame=   89 fps=0.0 q=3.0 Lsize=     766KiB time=00:00:03.00 bitrate=2090.2kbits/s speed=5.76x elapsed=0:00:00.52    

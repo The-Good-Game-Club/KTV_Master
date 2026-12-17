@@ -222,3 +222,37 @@ __marimo__/
 Archived/Kim_BumSoo_I_Miss_You_0_C2-A5_WRONG_TIMING.mp4
 IU_Give_You_My_Heart_-2_G3-G#5.mp4
 Kim BumSoo_I_Miss_You_0_C2-A5.mp4
+
+# ---- 2026-12-17 KTV Android work (large local artifacts kept on disk) ----
+android_app/ftl_assets/
+android_app/ftl_build/
+android_app/aab_build/
+android_app/*.apk
+android_app/NotoSansCJK-Regular.ttc
+android_app/app/build/
+android_app/app/.gradle/
+android_app/app/.cxx/
+work_terryl/
+prototype/p0/models/
+prototype/p0/songs/
+prototype/p0/demucs_cpp/
+prototype/p0/*.wav
+prototype/p0/*.mp4
+prototype/p0b/build_android_arm64-v8a/
+prototype/p0b/build_android_x86_64/
+prototype/p0b/testapp/
+prototype/p0b/tmp_so/
+prototype/p0b/aar_x/
+prototype/p0b/out60_mt2/
+prototype/p0b/out60_single/
+prototype/p0b/out15_single/
+prototype/p0b/*.apk
+prototype/p0b/*.wav
+prototype/p0b/*.mp4
+prototype/p0b/pipe_inputs/*.wav
+prototype/p0b/pipe_outputs/
+prototype/p0b/pipe_out/
+
+prototype/p0b/align_inputs/fonts/
+prototype/p0b/testapp_inputs/fonts/
+prototype/p0b/*.aar

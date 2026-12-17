@@ -1,0 +1,14 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1280
+PlayResY: 720
+WrapStyle: 2
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Karaoke,Microsoft JhengHei,64,&H00FFFFFF,&H0000CCFF,&H00000000,&H80000000,0,0,0,0,100,100,0,0,1,2,0,2,30,30,40,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:01.00,0:00:04.00,Karaoke,,0,0,0,,{\K50}你{\K50}好{\K50}世{\K50}界\N{中文測試}
+Dialogue: 0,0:00:05.00,0:00:08.50,Karaoke,,0,0,0,,{\K50}안{\K50}녕{\K50}하{\K50}세{\K50}요\N{韓文測試}

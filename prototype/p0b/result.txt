@@ -1,0 +1,65 @@
+dir=/storage/emulated/0/Android/data/com.ktv.p0b/files/ktvtest
+cmd=-y -i /storage/emulated/0/Android/data/com.ktv.p0b/files/ktvtest/in.mp4 -vf "subtitles=/storage/emulated/0/Android/data/com.ktv.p0b/files/ktvtest/test.ass:fontsdir=/storage/emulated/0/Android/data/com.ktv.p0b/files/ktvtest/fonts" -c:v h264_mediacodec -pix_fmt nv12 -b:v 8M -c:a aac -b:a 256k /storage/emulated/0/Android/data/com.ktv.p0b/files/ktvtest/out.mp4
+rc=0 success=true ms=2070
+failstack=null
+output:
+ffmpeg version n9.0.2 Copyright (c) 2000-2026 the FFmpeg developers
+  built with Android (13624864, +pgo, +bolt, +lto, +mlgo, based on r530567e) clang version 19.0.1 (https://android.googlesource.com/toolchain/llvm-project 97a699bf4812a18fb657c2779f5296a4ab2694d2)
+  configuration: --cross-prefix=x86_64-linux-android- --sysroot=/opt/android/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot --prefix=/root/ffmpeg-kit-next/prebuilt/android-x86_64-24/ffmpeg --pkg-config=/usr/bin/pkg-config --enable-version3 --arch=x86_64 --cpu=x86-64 --target-os=android --disable-neon --enable-asm --enable-inline-asm --ar=llvm-ar --cc=x86_64-linux-android24-clang --cxx=x86_64-linux-android24-clang++ --host-cc=/usr/bin/clang --ranlib=llvm-ranlib --strip=llvm-strip --nm=llvm-nm --extra-libs='-L/root/ffmpeg-kit-next/prebuilt/android-x86_64-24/cpu-features/lib -lndk_compat ' --disable-autodetect --enable-cross-compile --enable-pic --enable-jni --enable-optimizations --enable-swscale --disable-static --enable-shared --enable-pthreads --enable-v4l2-m2m --disable-outdev=fbdev --disable-indev=fbdev --enable-small --disable-xmm-clobber-test --disable-debug --enable-lto --disable-neon-clobber-test --disable-programs --disable-doc --disable-htmlpages --disable-manpages --disable-podpages --disable-txtpages --disable-sndio --disable-schannel --disable-securetransport --disable-xlib --disable-cuda --disable-cuvid --disable-nvenc --disable-vaapi --disable-vdpau --disable-videotoolbox --disable-audiotoolbox --disable-appkit --disable-alsa --disable-cuda --disable-cuvid --disable-nvenc --disable-vaapi --disable-vdpau --enable-libfontconfig --enable-libfreetype --enable-libfribidi --enable-libass --enable-iconv --disable-sdl2 --disable-openssl --enable-libharfbuzz --enable-zlib --enable-mediacodec --enable-libjxl
+  libavutil      61.  1.102 / 61.  1.102
+  libavcodec     63.  1.102 / 63.  1.102
+  libavformat    63.  1.102 / 63.  1.102
+  libavdevice    63.  1.102 / 63.  1.102
+  libavfilter    12.  1.102 / 12.  1.102
+  libswscale     10.  1.102 / 10.  1.102
+  libswresample   7.  1.102 /  7.  1.102
+Input #0, mov,mp4,m4a,3gp,3g2,mj2, from '/storage/emulated/0/Android/data/com.ktv.p0b/files/ktvtest/in.mp4':
+  Metadata:
+    major_brand     : isom
+    minor_version   : 512
+    compatible_brands: isomiso2avc1mp41
+    encoder         : Lavf62.12.101
+    description     : Packed by Bilibili XCoder v2.0.2
+  Duration: 00:00:10.04, start: 0.000000, bitrate: 710 kb/s
+  Stream #0:0[0x1](und): Video: h264 (avc1 / 0x31637661), yuv420p(tv, bt709, progressive), 1280x720, 575 kb/s, 29.97 fps, 29.97 tbr, 30k tbn, start 0.033000 (default)
+    Metadata:
+      handler_name    : VideoHandler
+      encoder         : Lavc62.28.101 libx264
+  Stream #0:1[0x2](und): Audio: aac (mp4a / 0x6134706D), 48000 Hz, stereo, fltp, 127 kb/s (default)
+    Metadata:
+      handler_name    : SoundHandler
+[Parsed_subtitles_0 @ 0x72b22b2efc40] libass API version: 0x1704000[Parsed_subtitles_0 @ 0x72b22b2efc40] 
+[Parsed_subtitles_0 @ 0x72b22b2efc40] libass source: commit: 0.17.4-0-gbbb3c7f1570a4a021e52683f3fbdf74fe492ae84[Parsed_subtitles_0 @ 0x72b22b2efc40] 
+[Parsed_subtitles_0 @ 0x72b22b2efc40] Shaper: FriBidi 1.0.16 (SIMPLE) HarfBuzz-ng 14.2.1 (COMPLEX)[Parsed_subtitles_0 @ 0x72b22b2efc40] 
+[Parsed_subtitles_0 @ 0x72b22b2efc40] Loading font file '/storage/emulated/0/Android/data/com.ktv.p0b/files/ktvtest/fonts/msjh.ttc'[Parsed_subtitles_0 @ 0x72b22b2efc40] 
+[Parsed_subtitles_0 @ 0x72b22b2efc40] No usable fontconfig configuration file found, using fallback.[Parsed_subtitles_0 @ 0x72b22b2efc40] 
+[Parsed_subtitles_0 @ 0x72b22b2efc40] Using font provider fontconfig[Parsed_subtitles_0 @ 0x72b22b2efc40] 
+Stream mapping:
+  Stream #0:0 -> #0:0 (h264 (native) -> h264 (h264_mediacodec))
+  Stream #0:1 -> #0:1 (aac (native) -> aac (native))
+[Parsed_subtitles_0 @ 0x72b22b2f7380] libass API version: 0x1704000[Parsed_subtitles_0 @ 0x72b22b2f7380] 
+[Parsed_subtitles_0 @ 0x72b22b2f7380] libass source: commit: 0.17.4-0-gbbb3c7f1570a4a021e52683f3fbdf74fe492ae84[Parsed_subtitles_0 @ 0x72b22b2f7380] 
+[Parsed_subtitles_0 @ 0x72b22b2f7380] Shaper: FriBidi 1.0.16 (SIMPLE) HarfBuzz-ng 14.2.1 (COMPLEX)[Parsed_subtitles_0 @ 0x72b22b2f7380] 
+[Parsed_subtitles_0 @ 0x72b22b2f7380] Loading font file '/storage/emulated/0/Android/data/com.ktv.p0b/files/ktvtest/fonts/msjh.ttc'[Parsed_subtitles_0 @ 0x72b22b2f7380] 
+[Parsed_subtitles_0 @ 0x72b22b2f7380] No usable fontconfig configuration file found, using fallback.[Parsed_subtitles_0 @ 0x72b22b2f7380] 
+[Parsed_subtitles_0 @ 0x72b22b2f7380] Using font provider fontconfig[Parsed_subtitles_0 @ 0x72b22b2f7380] 
+[h264_mediacodec @ 0x72b1fb3b1c80] Use 1 as the default MediaFormat i-frame-interval, please set gop_size properly (>= fps)
+Output #0, mp4, to '/storage/emulated/0/Android/data/com.ktv.p0b/files/ktvtest/out.mp4':
+  Metadata:
+    major_brand     : isom
+    minor_version   : 512
+    compatible_brands: isomiso2avc1mp41
+    description     : Packed by Bilibili XCoder v2.0.2
+    encoder         : Lavf63.1.102
+  Stream #0:0(und): Video: h264 (avc1 / 0x31637661), nv12(tv, bt709, progressive), 1280x720, q=2-31, 8000 kb/s, 29.97 fps, 30k tbn (default)
+    Metadata:
+      encoder         : Lavc63.1.102 h264_mediacodec
+      handler_name    : VideoHandler
+  Stream #0:1(und): Audio: aac (mp4a / 0x6134706D), 48000 Hz, stereo, fltp, 256 kb/s (default)
+    Metadata:
+      encoder         : Lavc63.1.102 aac
+      handler_name    : SoundHandler
+[out#0/mp4 @ 0x72b22b2f1500] video:0KiB audio:310KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: 0.871774%
+frame=    0 fps=0.0 q=0.0 Lsize=     313KiB time=00:00:10.00 bitrate= 256.0kbits/s speed=9.93x elapsed=0:00:01.00    
+[aac @ 0x72b1fb3ae8c0] Qavg: 1218.252
+
