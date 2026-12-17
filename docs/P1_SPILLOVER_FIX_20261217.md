@@ -44,6 +44,12 @@
 - iCloud `🎤🎤🎤/林志炫_回家斷了線_Android版.mp4` 已覆蓋為 v2（189,423,026 B）
 - git: 2102bd3（已 push origin/main）
 
+## AGY 計劃合規審核 → 第一類快修（21:24–21:31，v3）
+- 審核報告存 `docs/P1_PLAN_COMPLIANCE_AGY_20261217.md`：0 硬性違反、5 可接受偏離、3 新捉 bug
+- 快修：① minSdk 29→35（避開 API 34 FGS `MissingForegroundServiceTypeException`）② 外部 `out` 副本＋external models mkdirs 加 `FLAG_DEBUGGABLE` gate ③ stage2a 後刪 `stems/target_0..3.wav`（6 分鐘歌省 ~500MB）④ buildAss `longGap` 去 `li>0`（第 0 行長前奏都有 ●●●）⑤ 輸入 >660 s 報錯 ⑥ NewJob 加 Key −12..+12（寫 key.txt）
+- Build 140,993,982 B（21:24）→ install → resume big1 → ass 6248 → render 375,312 ms → **out_v3 189,424,248 B**
+- 抽幀 t=4.8s：●●●（1 白 2 黃）＋ line0「回家 回家 我需要你」黃字 → iCloud Android版 已換 v3
+
 ## 已知殘留（非今次 block 錯派）
 
 - line14 尾字「眼」4.56 s、line16 尾字「边」2.48 s — Qwen DP 將尾字拉長到停頓；屬模型對齊精度，不是行⇄block 錯位。

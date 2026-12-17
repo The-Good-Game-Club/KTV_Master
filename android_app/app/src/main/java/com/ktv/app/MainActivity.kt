@@ -78,7 +78,9 @@ fun stageLabel(st: String): String = when (st) {
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        try { File(getExternalFilesDir(null), "models").mkdirs() } catch (_: Exception) {}
+        if ((applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
+            try { File(getExternalFilesDir(null), "models").mkdirs() } catch (_: Exception) {}
+        }
 
         var initial: Scr = Scr.Home
         val dbg = intent?.getStringExtra("job")
@@ -215,6 +217,7 @@ fun HomeScreen(ctx: Context, go: (Scr) -> Unit) {
 fun NewJobScreen(ctx: Context, jobId: String, go: (Scr) -> Unit) {
     var lyrics by remember { mutableStateOf("") }
     var lang by remember { mutableStateOf("Korean") }
+    var key by remember { mutableStateOf(0) }
     val langs = listOf("Korean", "Chinese", "English")
     Column(Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState())) {
         Text("新工作 $jobId", style = MaterialTheme.typography.titleLarge)
@@ -261,6 +264,17 @@ fun NewJobScreen(ctx: Context, jobId: String, go: (Scr) -> Unit) {
                 FilterChip(selected = lang == L, onClick = { lang = L }, label = { Text(L) })
             }
         }
+        Spacer(Modifier.height(6.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("Key ")
+            Button(onClick = { if (key > -12) key -= 1 }) { Text("−1") }
+            Spacer(Modifier.width(6.dp))
+            Text(if (key > 0) "+$key" else "$key")
+            Spacer(Modifier.width(6.dp))
+            Button(onClick = { if (key < 12) key += 1 }) { Text("+1") }
+            Spacer(Modifier.width(6.dp))
+            Button(onClick = { key = 0 }) { Text("重設") }
+        }
         Spacer(Modifier.height(12.dp))
         Button(onClick = {
             val jobDir = File(File(ctx.filesDir, "jobs"), jobId)
@@ -281,6 +295,7 @@ fun NewJobScreen(ctx: Context, jobId: String, go: (Scr) -> Unit) {
                 File(jobDir, "lrc.txt").delete()
             }
             File(jobDir, "lang.txt").writeText(lang)
+            File(jobDir, "key.txt").writeText(key.toString())
             val oi = Intent(ctx, JobOrchestrator::class.java)
             oi.putExtra("job", jobId)
             ctx.startForegroundService(oi)

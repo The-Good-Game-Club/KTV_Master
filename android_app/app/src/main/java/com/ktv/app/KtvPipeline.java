@@ -105,7 +105,16 @@ public class KtvPipeline {
         ok = ff("-y -i " + q(voc16) + " -af apad=whole_dur=" + whole + " -c:a pcm_s16le " + q(voc16p), "stage2a_pad");
         log("stage2a pad dur=" + dur + " whole=" + whole + " ok=" + ok + " padDur=" + wavDurSec(voc16p));
         if (!ok) throw new Exception("stage2a_pad");
+        // free the 4 stems (float32 wav ~120MB each for a 6-min song) after voc16k is built
+        try {
+            new File(stems, "target_0_drums.wav").delete();
+            new File(stems, "target_1_bass.wav").delete();
+            new File(stems, "target_2_other.wav").delete();
+            vocals.delete();
+            log("stems cleaned");
+        } catch (Throwable ignored) {}
         }
+        if (dur > 660.0) throw new Exception("input too long: " + dur + "s > 10 min");
         JobState.write(jobDir, "SEPARATED");
 
         // ---- align ----
@@ -156,12 +165,14 @@ public class KtvPipeline {
         }
         render(ctx, jobDir, src, acc, ass, models);
 
-        // copy out to external (debug convenience)
+        // copy out to external (debug convenience; release skips to avoid duplicate 180MB per song)
         try {
-            File ext = new File(ctx.getExternalFilesDir(null), "out");
-            ext.mkdirs();
-            Files.copy(new File(jobDir, "out.mp4").toPath(), new File(ext, "out_" + jobDir.getName() + ".mp4").toPath(),
-                    StandardCopyOption.REPLACE_EXISTING);
+            if ((ctx.getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
+                File ext = new File(ctx.getExternalFilesDir(null), "out");
+                ext.mkdirs();
+                Files.copy(new File(jobDir, "out.mp4").toPath(), new File(ext, "out_" + jobDir.getName() + ".mp4").toPath(),
+                        StandardCopyOption.REPLACE_EXISTING);
+            }
         } catch (Throwable ignored) {}
     }
 
@@ -677,7 +688,7 @@ public class KtvPipeline {
             int dispStart = Math.max(prevEnd, s - 2000);
             if (dispStart > s) dispStart = s;
             int leadCs = (s - dispStart) / 10;
-            boolean longGap = li > 0 && (s - prevEnd) >= 3000;
+            boolean longGap = (s - prevEnd) >= 3000;
             StringBuilder kt = new StringBuilder();
             if (longGap) {
                 kt.append("{\\kf67}●{\\kf67}●{\\kf66}● ");
