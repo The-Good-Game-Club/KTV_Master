@@ -36,19 +36,34 @@ android {
 
 
     signingConfigs {
-        if (project.hasProperty('testStore')) {
+        def upload = null
+        if (project.hasProperty('uploadProps')) {
+            def f = file(project.property('uploadProps'))
+            if (f.exists()) {
+                upload = new Properties()
+                f.withInputStream { upload.load(it) }
+            }
+        }
+        if (project.hasProperty('testStore') || upload != null) {
             create("release") {
-                storeFile file(project.property('testStore'))
-                storePassword project.property('testStorePass')
-                keyAlias project.property('testKeyAlias')
-                keyPassword project.property('testStorePass')
+                if (upload != null) {
+                    storeFile file(upload.getProperty('storeFile'))
+                    storePassword upload.getProperty('storePassword')
+                    keyAlias upload.getProperty('keyAlias')
+                    keyPassword upload.getProperty('keyPassword')
+                } else {
+                    storeFile file(project.property('testStore'))
+                    storePassword project.property('testStorePass')
+                    keyAlias project.property('testKeyAlias')
+                    keyPassword project.property('testStorePass')
+                }
             }
         }
     }
     buildTypes {
         release {
             minifyEnabled false
-            if (project.hasProperty('testStore')) signingConfig signingConfigs.release
+            if (project.hasProperty('testStore') || project.hasProperty('uploadProps')) signingConfig signingConfigs.release
         }
     }
 
