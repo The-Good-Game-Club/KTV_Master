@@ -65,3 +65,4 @@
 - 最新 debug APK 141,011,878 B（12-18 13:19）；emulator 舊 `com.ktv.app` 已 uninstall（空間不足），新 package 未 push models（做 runtime 測試前要 push files/models）
 - FR-15 Library 已做（`Scr.Library`／`LibraryScreen`：全部 jobs＋搜尋 jobId/檔名＋匯出 CSV/HTML 經 FileProvider `exports/` 分享）；APK 141,047,774 B（12-18 14:19）；emulator 實測 4/4 rows、CSV 200B、HTML 847B；git bc97ff9
 - FR-17 精簡設定頁已做（`Scr.Settings`／`SettingsScreen`：Jobs/Exports/Models/可用空間統計＋清除 exports＋刪除已完成 jobs）；APK 141,071,742 B（12-18 14:24）；emulator 實測 清除 exports 2 檔 → 0 B；git e7cab33
+- FR-01 音檔輸入已做：SAF `audio/*`、SEND `audio/*`、render 遇 w/h=0 行 lavfi color 黑底 1280×720（backup `black.png` asset）；APK 141,077,940 B（12-18 15:16）；emulator 合成 job aot1 實測 `render audio-only ok=true frames=468 bytes=451534`、ffprobe h264 1280×720 30fps 15.6s + aac、frame@5s 黑色底＋黃字「回家 回家 我需要你」＋●●●；git 9637b73；新 package 已補 push models（982 MB，餘 2.0 GB）
