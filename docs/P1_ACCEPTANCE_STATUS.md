@@ -37,3 +37,13 @@
 1. 只跑 1 首全曲（林志炫 回家斷了線，已有 desktop golden）在 emulator 背景跑，補「行數守恆／中位誤差」
 2. 等 LU 提供其餘基準歌（IU／故事還有呢／純音樂）
 3. 接受現有實證（片段級 + audio parity + FTL 真機），§12 正式全曲驗收留待上架後／真機
+
+## 2026-12-18 BOL4《나의 사춘기에게》全曲（§12 #1，emulator x86_64）
+
+- Source：prototype/p0/songs/bol4/source.mp4（227 s）；lyrics LRCLIB plain 46 行；lang Korean（純文字 VAD path）
+- demucs：**3,414.5 s（56.9 分鐘）**；stage1b 5.0 s；voc16k 0.87 s；pad dur=222.70 → whole=223
+- VAD：`nb=6 segs=28 first=14112 last=218816 li=[0,10,20,31,40,44,46]`；vad_blocks = 13812 58812 / 58812 96304 / 96304 130944 / 130944 164320 / 164320 205584 / 205584 219316
+- Align：**234.5 s、rows=200**；`lines.tsv 46 行`（=歌詞 46 行 → 行數守恆 ✓）
+- Analysis：key=E（corr .655）、range=D3–B5（33 st）、voiced 151.6 s
+- Render：fallback openh264 **6681 frames / 8,302,356 B / 135.8 s**；ffprobe h264 1920×1080 30fps 222.7 s + aac；60 s 幀韓文字幕「내가 너무나 싫어서」✓
+- 未驗：VAD 邊界 vs 人工 `#SILENCE`（無 ground truth）；中位誤差 vs desktop golden（檔已失）
