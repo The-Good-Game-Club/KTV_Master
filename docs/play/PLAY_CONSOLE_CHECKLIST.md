@@ -64,3 +64,4 @@
 - FR-01/02/05 已補：ACTION_SEND share intent（clipData→EXTRA_STREAM，Android 16 規則）＋onNewIntent、NewJob 顯示檔名/時長/解像度＋自動預填搜尋、匯入 .txt 歌詞
 - 最新 debug APK 141,011,878 B（12-18 13:19）；emulator 舊 `com.ktv.app` 已 uninstall（空間不足），新 package 未 push models（做 runtime 測試前要 push files/models）
 - FR-15 Library 已做（`Scr.Library`／`LibraryScreen`：全部 jobs＋搜尋 jobId/檔名＋匯出 CSV/HTML 經 FileProvider `exports/` 分享）；APK 141,047,774 B（12-18 14:19）；emulator 實測 4/4 rows、CSV 200B、HTML 847B；git bc97ff9
+- FR-17 精簡設定頁已做（`Scr.Settings`／`SettingsScreen`：Jobs/Exports/Models/可用空間統計＋清除 exports＋刪除已完成 jobs）；APK 141,071,742 B（12-18 14:24）；emulator 實測 清除 exports 2 檔 → 0 B；git e7cab33
