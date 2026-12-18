@@ -40,10 +40,31 @@ public class WorkerService extends Service {
 
     @Override public IBinder onBind(Intent intent) { return messenger.getBinder(); }
 
+    private android.os.PowerManager mPm;
+    private android.os.PowerManager.OnThermalStatusChangedListener mThermal;
+
+    @Override public void onCreate() {
+        super.onCreate();
+        try {
+            mPm = (android.os.PowerManager) getSystemService(Context.POWER_SERVICE);
+            if (mPm != null && android.os.Build.VERSION.SDK_INT >= 30) {
+                mThermal = new android.os.PowerManager.OnThermalStatusChangedListener() {
+                    @Override public void onThermalStatusChanged(int status) {
+                        KtvPipeline.log("thermal status=" + status);
+                        KtvPipeline.onThermalStatus(status);
+                    }
+                };
+                mPm.addThermalStatusListener(getMainExecutor(), mThermal);
+                KtvPipeline.log("thermal listener registered status0=" + mPm.getCurrentThermalStatus());
+            }
+        } catch (Throwable t) { KtvPipeline.log("thermal listener err " + t); }
+    }
+
     @Override public boolean onUnbind(Intent intent) { return false; }
 
     @Override public void onDestroy() {
         Log.i(TAG, "onDestroy");
+        try { if (mPm != null && mThermal != null) mPm.removeThermalStatusListener(mThermal); } catch (Throwable ignored) {}
         try {
             java.lang.Process d = KtvPipeline.curDemucs;
             if (d != null) { d.destroyForcibly(); Log.i(TAG, "demucs destroyed"); }

@@ -30,6 +30,45 @@ public class KtvPipeline {
     static final String TAG = "KTV_PIPE";
     static File logf;
     public static volatile Process curDemucs = null;
+    public static volatile boolean thermalPaused = false;
+
+    /** Thermal hook: >= THERMAL_STATUS_SEVERE(3) pauses the demucs child (SIGSTOP); lower resumes (SIGCONT). */
+    public static void onThermalStatus(int status) {
+        Process p = curDemucs;
+        if (p == null) return;
+        try {
+            int pid = demucsPid();
+            if (pid < 0) return;
+            if (status >= 3) {
+                if (!thermalPaused) {
+                    Os.kill(pid, android.system.OsConstants.SIGSTOP);
+                    thermalPaused = true;
+                    log("thermal status=" + status + " -> SIGSTOP demucs pid=" + pid);
+                }
+            } else if (thermalPaused) {
+                Os.kill(pid, android.system.OsConstants.SIGCONT);
+                thermalPaused = false;
+                log("thermal status=" + status + " -> SIGCONT demucs pid=" + pid);
+            }
+        } catch (Throwable t) { log("thermal ctl err " + t); }
+    }
+
+    static int demucsPid() {
+        File[] ps = new File("/proc").listFiles();
+        if (ps == null) return -1;
+        for (File d : ps) {
+            String n = d.getName();
+            if (n.isEmpty() || !Character.isDigit(n.charAt(0))) continue;
+            try (java.io.FileInputStream in = new java.io.FileInputStream(new File(d, "cmdline"))) {
+                byte[] b = new byte[512];
+                int r = in.read(b);
+                if (r <= 0) continue;
+                String cmd = new String(b, 0, r, "UTF-8");
+                if (cmd.contains("demucs")) return Integer.parseInt(n);
+            } catch (Throwable ignored) {}
+        }
+        return -1;
+    }
 
     public static void run(Context ctx, File jobDir, File models) {
         logf = new File(jobDir, "pipe_log.txt");
