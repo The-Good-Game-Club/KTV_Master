@@ -18,8 +18,8 @@
 
 | 判準 | 狀態 | 缺什麼 |
 |---|---|---|
-| 行數守恆（100%） | UNVERIFIED | 真歌 Android run vs desktop golden（全曲 林志炫 Android 曾 rows=297 但未與 desktop 行數／逐字對照） |
-| 中位時間誤差 ≤0.3s | UNVERIFIED | 同一首歌 desktop golden timing vs Android align_out 逐字對照（15.6 s 片段曾見 desktop 8 words vs Android 9 words，口徑不同不可直接用） |
+| 行數守恆（100%） | ✅ Android（30/30 行） | full1（2026-12-18 重跑，現行 code）：歌詞 30 行 → lines.tsv 30 行、rows=297、無短行（<400ms）；VAD nb=7 segs=66 li=[0,1,7,15,19,24,29,30]；align 306.7 s；analysis key=Em range=E3–G5（27 st, voiced 208.1 s）；window blocks: 5844→45824→88960→136352→179856→218800→260272→288852 |
+| 中位時間誤差 ≤0.3s | UNVERIFIED（vs desktop golden）／Android 重測一致性 ✓ | full1 vs 12-17 Android align_out_v2：297/297 行，283 字完全相同（95.3%）；差異字中位 0 ms、p90 0 ms、max start 2.0 s-end 3.44 s（區塊邊界）；lines diff 2（≤0.24 s）；⚠️ desktop golden align 檔已失，無法做 desktop 對照 |
 | VAD 邊界 ±0.5s（BOL4 humming 段） | UNVERIFIED | BOL4 227 s 未在 Android 跑；無 `#SILENCE` 人工 ground truth 比對 |
 | 5 首基準歌覆蓋 | 0 / 5 完整 | BOL4 source 有（prototype/p0/songs/bol4/source.mp4 227 s）；IU《Give You My Heart》/《故事還有呢》/純音樂未有素材；6 分鐘長歌有（林志炫 回家斷了線 362.7 s） |
 | 純音樂（無人聲） | UNVERIFIED | 未跑 |
