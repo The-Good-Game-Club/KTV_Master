@@ -148,6 +148,15 @@ public class KtvPipeline {
         buildAss(jobDir, align, aModels, ass);
         log("ass bytes=" + ass.length());
 
+        try {
+            File vocAn = new File(work, "vocals16k_pad.wav");
+            if (vocAn.exists()) {
+                long ta = System.currentTimeMillis();
+                String anTxt = AudioAnalysis.analyze(vocAn, new File(jobDir, "analysis.txt"));
+                log("analysis ms=" + (System.currentTimeMillis() - ta) + " " + anTxt.replace('\n', ' '));
+            }
+        } catch (Throwable t) { log("analysis failed " + t); }
+
         File keyF = new File(jobDir, "key.txt");
         if (keyF.exists()) {
             try {

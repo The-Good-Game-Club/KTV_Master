@@ -468,8 +468,16 @@ fun ResultScreen(ctx: Context, jobId: String, go: (Scr) -> Unit) {
             scope2.launch {
                 msg = withContext(Dispatchers.IO) {
                     try {
+                        val jd = File(ctx.filesDir, "jobs/$jobId")
+                        val rawName = try { File(jd, "name.txt").readText().trim() } catch (_: Throwable) { "" }
+                        val stem = (rawName.ifBlank { jobId }).substringBeforeLast('.').replace(Regex("[\\\\/:*?\"<>|\\s]+"), "_")
+                        val pitch = try { File(jd, "key.txt").readText().trim() } catch (_: Throwable) { "" }
+                        val range = try {
+                            Regex("range=([^\n]+)").find(File(jd, "analysis.txt").readText())?.groupValues?.get(1)?.trim() ?: ""
+                        } catch (_: Throwable) { "" }
+                        val fname = if (range.isNotEmpty() && range != "?") "${stem}_${pitch.ifBlank { "0" }}_${range}.mp4" else "ktv_$jobId.mp4"
                         val values = ContentValues().apply {
-                            put(MediaStore.Video.Media.DISPLAY_NAME, "ktv_$jobId.mp4")
+                            put(MediaStore.Video.Media.DISPLAY_NAME, fname)
                             put(MediaStore.Video.Media.MIME_TYPE, "video/mp4")
                             put(MediaStore.Video.Media.RELATIVE_PATH, "Movies/KTV")
                             put(MediaStore.Video.Media.IS_PENDING, 1)
