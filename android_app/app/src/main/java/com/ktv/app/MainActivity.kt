@@ -198,7 +198,7 @@ fun HomeScreen(ctx: Context, go: (Scr) -> Unit) {
     Column(Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState())) {
         Text("KTV (${FlavorInfo.DIST})", style = MaterialTheme.typography.headlineMedium)
         Spacer(Modifier.height(12.dp))
-        Button(onClick = { pick.launch(arrayOf("video/*")) }, enabled = !copying) {
+        Button(onClick = { pick.launch(arrayOf("video/*", "audio/*")) }, enabled = !copying) {
             Text(if (copying) "匯入中…" else "＋ 匯入影片")
         }
         Spacer(Modifier.height(8.dp))

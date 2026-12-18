@@ -195,6 +195,31 @@ public class KtvPipeline {
         if (out.exists()) out.delete();
         long t0 = System.currentTimeMillis();
 
+        if (w <= 0 || h <= 0) {
+            // audio-only input (FR-01): render a 1280×720 black canvas with ASS + accompaniment
+            boolean ok = ff("-y -f lavfi -i color=c=black:s=1280x720:r=30 -i " + q(acc) + " -map 0:v:0 -map 1:a:0 -vf " + af
+                    + ",format=nv12 -c:v libopenh264 -b:v 4M -c:a aac -b:a 192k -shortest " + q(out), "render_black");
+            int fr2 = videoFrames(out);
+            if (!(ok && fr2 > 0)) {
+                if (out.exists()) out.delete();
+                File png = new File(jobDir, "black.png");
+                try (java.io.InputStream in = ctx.getAssets().open("black.png"); java.io.FileOutputStream fo = new java.io.FileOutputStream(png)) {
+                    byte[] buf = new byte[8192]; int n;
+                    while ((n = in.read(buf)) > 0) fo.write(buf, 0, n);
+                } catch (Throwable t) { log("black.png asset err " + t); }
+                if (png.exists()) {
+                    String durS = String.format(java.util.Locale.US, "%.3f", wavDurSec(acc));
+                    ok = ff("-y -loop 1 -framerate 30 -i " + q(png) + " -i " + q(acc) + " -map 0:v:0 -map 1:a:0 -vf " + af
+                            + ",format=nv12 -t " + durS + " -c:v libopenh264 -b:v 4M -c:a aac -b:a 192k " + q(out), "render_black_png");
+                    fr2 = videoFrames(out);
+                }
+            }
+            log("render audio-only ok=" + ok + " frames=" + fr2 + " bytes=" + out.length());
+            if (!(ok && fr2 > 0)) throw new Exception("render audio-only failed");
+            JobState.write(jobDir, "RENDERED");
+            return;
+        }
+
         boolean mc = false;
         if (w > 0 && h > 0) {
             if (padW == 0 && padH == 0) {
