@@ -53,6 +53,7 @@ import java.io.File
 
 sealed class Scr {
     object Home : Scr()
+    object Library : Scr()
     data class NewJob(val jobId: String) : Scr()
     data class Progress(val jobId: String) : Scr()
     data class Result(val jobId: String) : Scr()
@@ -140,6 +141,7 @@ fun App(initial: Scr = Scr.Home) {
     var scr by remember { mutableStateOf(initial) }
     when (val s = scr) {
         is Scr.Home -> HomeScreen(ctx) { scr = it }
+        is Scr.Library -> LibraryScreen(ctx) { scr = it }
         is Scr.NewJob -> NewJobScreen(ctx, s.jobId) { scr = it }
         is Scr.Progress -> ProgressScreen(ctx, s.jobId) { scr = it }
         is Scr.Result -> ResultScreen(ctx, s.jobId) { scr = it }
@@ -218,6 +220,8 @@ fun HomeScreen(ctx: Context, go: (Scr) -> Unit) {
                 go(Scr.Progress(jobId))
             }
         }) { Text("🎬 10 秒範例試玩") }
+        Spacer(Modifier.height(8.dp))
+        Button(onClick = { go(Scr.Library) }) { Text("📚 曲庫") }
         Spacer(Modifier.height(4.dp))
         Text("ⓘ 開源授權", color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.clickable { showLic = true }.padding(vertical = 4.dp))
@@ -686,4 +690,106 @@ fun lrclibSearch(q: String): List<LrcHit> {
         if (out.size >= 5) break
     }
     return out
+}
+
+// ---------------- FR-15 Library (all jobs + search + CSV/HTML export) ----------------
+
+fun libRows(ctx: Context): List<Triple<String, String, String>> {
+    val dir = File(ctx.filesDir, "jobs")
+    val ds = dir.listFiles()?.filter { it.isDirectory } ?: return emptyList()
+    return ds.map { d ->
+        val st = readStage(d) ?: "NEW"
+        val nm = try { File(d, "name.txt").let { if (it.exists()) it.readText().trim() else "" } } catch (_: Throwable) { "" }
+        Triple(d.name, nm, st)
+    }.sortedByDescending { File(dir, it.first).lastModified() }
+}
+
+fun escHtml(s: String): String = s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+fun exportLibrary(ctx: Context, ext: String): File {
+    val rows = libRows(ctx)
+    val outDir = File(ctx.filesDir, "exports").apply { mkdirs() }
+    val f = File(outDir, "KTV_library_" + System.currentTimeMillis() + "." + ext)
+    val fmt = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.US)
+    if (ext == "csv") {
+        val sb = StringBuilder("jobId,name,stage,modified,out_bytes\n")
+        for ((id, nm, st) in rows) {
+            val d = File(File(ctx.filesDir, "jobs"), id)
+            val out = File(d, "out.mp4")
+            val olen = if (out.exists()) out.length() else 0L
+            sb.append(id).append(',').append('"').append(nm.replace("\"", "\"\"")).append('"').append(',')
+                .append(st).append(',').append(fmt.format(java.util.Date(d.lastModified()))).append(',').append(olen).append('\n')
+        }
+        f.writeText(sb.toString())
+    } else {
+        val sb = StringBuilder()
+        sb.append("<!doctype html><meta charset='utf-8'><title>KTV Library</title>")
+        sb.append("<style>body{font-family:sans-serif}table{border-collapse:collapse}td,th{border:1px solid #999;padding:4px 8px}</style>")
+        sb.append("<h2>KTV Library</h2><input id='q' placeholder='search' oninput=\"for(const r of document.querySelectorAll('#t tr')) r.style.display = r.innerText.toLowerCase().includes(this.value.toLowerCase()) ? '' : 'none'\">")
+        sb.append("<table id='t'><tr><th>jobId</th><th>name</th><th>stage</th><th>modified</th><th>size MB</th></tr>")
+        for ((id, nm, st) in rows) {
+            val d = File(File(ctx.filesDir, "jobs"), id)
+            val out = File(d, "out.mp4")
+            val mb = if (out.exists()) String.format(java.util.Locale.US, "%.1f", out.length() / 1048576.0) else "-"
+            sb.append("<tr><td>").append(id).append("</td><td>").append(escHtml(nm)).append("</td><td>").append(st)
+                .append("</td><td>").append(fmt.format(java.util.Date(d.lastModified()))).append("</td><td>").append(mb).append("</td></tr>")
+        }
+        sb.append("</table>")
+        f.writeText(sb.toString())
+    }
+    return f
+}
+
+fun shareLibFile(ctx: Context, f: File, mime: String) {
+    val uri = FileProvider.getUriForFile(ctx, ctx.packageName + ".fileprovider", f)
+    val i = Intent(Intent.ACTION_SEND).apply {
+        type = mime
+        putExtra(Intent.EXTRA_STREAM, uri)
+        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    }
+    ctx.startActivity(Intent.createChooser(i, "分享"))
+}
+
+@Composable
+fun LibraryScreen(ctx: Context, go: (Scr) -> Unit) {
+    var query by remember { mutableStateOf("") }
+    var msg by remember { mutableStateOf("") }
+    val scope = rememberCoroutineScope()
+    val all = libRows(ctx)
+    val rows = all.filter { query.isBlank() || it.first.contains(query, true) || it.second.contains(query, true) }
+    Column(Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState())) {
+        Text("📚 曲庫（${rows.size}/${all.size}）", style = MaterialTheme.typography.titleLarge)
+        Spacer(Modifier.height(8.dp))
+        OutlinedTextField(value = query, onValueChange = { query = it }, label = { Text("搜尋 jobId / 檔名") },
+            modifier = Modifier.fillMaxWidth(), singleLine = true)
+        Spacer(Modifier.height(6.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(onClick = {
+                scope.launch {
+                    val r = withContext(Dispatchers.IO) { runCatching { exportLibrary(ctx, "csv") } }
+                    r.onSuccess { f -> msg = "匯出: " + f.name; try { shareLibFile(ctx, f, "text/csv") } catch (e: Exception) { msg = "分享失敗: " + e.message } }
+                        .onFailure { msg = "匯出失敗: " + it.message }
+                }
+            }) { Text("匯出 CSV") }
+            Button(onClick = {
+                scope.launch {
+                    val r = withContext(Dispatchers.IO) { runCatching { exportLibrary(ctx, "html") } }
+                    r.onSuccess { f -> msg = "匯出: " + f.name; try { shareLibFile(ctx, f, "text/html") } catch (e: Exception) { msg = "分享失敗: " + e.message } }
+                        .onFailure { msg = "匯出失敗: " + it.message }
+                }
+            }) { Text("匯出 HTML") }
+        }
+        if (msg.isNotEmpty()) Text(msg)
+        Spacer(Modifier.height(6.dp))
+        if (rows.isEmpty()) Text("（冇 job）")
+        rows.forEach { r ->
+            Row(Modifier.fillMaxWidth().clickable {
+                if (r.third == "RENDERED") go(Scr.Result(r.first)) else go(Scr.Progress(r.first))
+            }.padding(vertical = 6.dp)) {
+                Text("${r.first} — ${r.second.ifBlank { "（冇檔名）" }} — ${stageLabel(r.third)}", modifier = Modifier.weight(1f))
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        Button(onClick = { go(Scr.Home) }) { Text("返回") }
+    }
 }
