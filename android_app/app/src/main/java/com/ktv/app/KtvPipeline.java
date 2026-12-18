@@ -162,6 +162,13 @@ public class KtvPipeline {
         align.mkdirs();
         File alignOut = new File(jobDir, "align_out.tsv");
         boolean haveAlign = alignOut.exists() && alignOut.length() > 0;
+        File realignF = new File(jobDir, "realign.txt");
+        if (realignF.exists()) {
+            realignF.delete();
+            alignOut.delete();
+            haveAlign = false;
+            log("realign flag: re-running align (skip demucs)");
+        }
         if (haveAlign) {
             log("resume: skip align (existing rows=" + countNonEmpty(alignOut) + ")");
         } else {

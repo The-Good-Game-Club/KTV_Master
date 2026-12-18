@@ -527,6 +527,7 @@ fun TuneScreen(ctx: Context, jobId: String, go: (Scr) -> Unit) {
     var playing by remember { mutableStateOf(false) }
     var ver by remember { mutableStateOf(0) }
     var key by remember { mutableStateOf(0) }
+    var vb by remember { mutableStateOf(loadVadBlocks(File(jobDir, "vad_blocks.txt"))) }
     val mp = remember { android.media.MediaPlayer() }
 
     DisposableEffect(Unit) {
@@ -642,6 +643,27 @@ fun TuneScreen(ctx: Context, jobId: String, go: (Scr) -> Unit) {
                 color = col,
                 modifier = Modifier.fillMaxWidth().clickable { sel = i }.padding(vertical = 4.dp))
         }
+        val vbf = File(jobDir, "vad_blocks.txt")
+        if (vb.size >= 2) {
+            Spacer(Modifier.height(8.dp))
+            Text("VAD 邊界（每下 ±0.5s）", style = MaterialTheme.typography.titleSmall)
+            for (i in 0 until vb.size - 1) {
+                Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    Text("切點 $i: ${vb[i].second / 1000.0} s  ")
+                    Button(onClick = { vb = adjustVb(vb, i, -500) }) { Text("−0.5") }
+                    Spacer(Modifier.width(6.dp))
+                    Button(onClick = { vb = adjustVb(vb, i, 500) }) { Text("+0.5") }
+                }
+            }
+            Button(onClick = {
+                vbf.writeText(vb.joinToString("") { "${it.first} ${it.second}\n" })
+                File(jobDir, "realign.txt").writeText("1")
+                val oi = Intent(ctx, JobOrchestrator::class.java)
+                oi.putExtra("job", jobId)
+                ctx.startForegroundService(oi)
+                go(Scr.Progress(jobId))
+            }) { Text("套用 VAD 邊界＋重新對齊") }
+        }
         Spacer(Modifier.height(10.dp))
         Button(onClick = {
             val sb = StringBuilder()
@@ -664,6 +686,23 @@ fun TuneScreen(ctx: Context, jobId: String, go: (Scr) -> Unit) {
         Spacer(Modifier.height(6.dp))
         Button(onClick = { go(Scr.Result(jobId)) }) { Text("返回") }
     }
+}
+
+fun loadVadBlocks(f: File): List<Pair<Int, Int>> = try {
+    if (!f.exists()) emptyList() else f.readLines().mapNotNull { ln ->
+        val t = ln.trim().split(Regex("\\s+"))
+        if (t.size >= 2) try { Pair(t[0].toInt(), t[1].toInt()) } catch (_: Throwable) { null } else null
+    }
+} catch (_: Throwable) { emptyList() }
+
+fun adjustVb(vb: List<Pair<Int, Int>>, i: Int, d: Int): List<Pair<Int, Int>> {
+    val out = vb.toMutableList()
+    val a = out[i]
+    val b = out[i + 1]
+    val nb = (a.second + d).coerceIn(2000, b.second - 2000)
+    out[i] = Pair(a.first, nb)
+    out[i + 1] = Pair(nb, b.second)
+    return out
 }
 
 data class LrcHit(val track: String, val artist: String, val dur: Int, val synced: String)
