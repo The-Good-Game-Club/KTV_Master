@@ -58,3 +58,8 @@
 ## 已知資料
 - FTL APK（embed models）900,494,333 B；正常 debug APK 141,095,342 B
 - 模型總量 981.8 MB：align 883 MB（incl. vad 1.25 MB）＋ demucs.bin 80 MB ＋ fonts 19 MB
+
+## 2026-12-18 更新
+- **D2 已決：applicationId = `com.ggcktv.app`**（full flavor = `com.ggcktv.app.full`）；namespace 仍 `com.ktv.app`（class 名／component = `com.ggcktv.app/com.ktv.app.MainActivity`）
+- FR-01/02/05 已補：ACTION_SEND share intent（clipData→EXTRA_STREAM，Android 16 規則）＋onNewIntent、NewJob 顯示檔名/時長/解像度＋自動預填搜尋、匯入 .txt 歌詞
+- 最新 debug APK 141,011,878 B（12-18 13:19）；emulator 舊 `com.ktv.app` 已 uninstall（空間不足），新 package 未 push models（做 runtime 測試前要 push files/models）
