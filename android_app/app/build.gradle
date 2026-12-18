@@ -48,9 +48,11 @@ android {
             create("release") {
                 if (upload != null) {
                     storeFile file(upload.getProperty('storeFile'))
-                    storePassword upload.getProperty('storePassword')
-                    keyAlias upload.getProperty('keyAlias')
-                    keyPassword upload.getProperty('keyPassword')
+                    def upSp = upload.getProperty('storePassword')?.trim()
+                    def upKp = upload.getProperty('keyPassword')?.trim()
+                    storePassword (upSp ?: System.getenv('UPLOAD_STORE_PASS'))
+                    keyAlias (upload.getProperty('keyAlias') ?: 'upload')
+                    keyPassword (upKp ?: System.getenv('UPLOAD_KEY_PASS'))
                 } else {
                     storeFile file(project.property('testStore'))
                     storePassword project.property('testStorePass')
