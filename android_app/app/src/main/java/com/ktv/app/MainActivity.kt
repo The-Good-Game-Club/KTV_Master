@@ -96,10 +96,40 @@ class MainActivity : ComponentActivity() {
             startForegroundService(oi)
             initial = Scr.Progress(dbg)
         }
+        if (intent?.action == Intent.ACTION_SEND) {
+            try {
+                val shared: android.net.Uri? = intent.clipData?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.uri
+                    ?: intent.getParcelableExtra(Intent.EXTRA_STREAM, android.net.Uri::class.java)
+                if (shared != null) {
+                    val jobId = "s" + System.currentTimeMillis()
+                    val jobDir = File(File(filesDir, "jobs"), jobId)
+                    jobDir.mkdirs()
+                    initial = Scr.NewJob(jobId)
+                    val appCtx = applicationContext
+                    Thread {
+                        try {
+                            appCtx.contentResolver.openInputStream(shared)?.use { inp ->
+                                File(jobDir, "source.mp4").outputStream().use { out -> inp.copyTo(out) }
+                            }
+                            queryDisplayName(appCtx, shared)?.let { File(jobDir, "name.txt").writeText(it) }
+                            android.util.Log.i("KTV_PIPE", "share copy ok " + File(jobDir, "source.mp4").length())
+                        } catch (t: Throwable) { android.util.Log.w("KTV_PIPE", "share copy err " + t) }
+                    }.start()
+                }
+            } catch (_: Throwable) {}
+        }
         setContent {
             MaterialTheme {
                 Surface(modifier = Modifier.fillMaxSize()) { App(initial) }
             }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (intent.action == Intent.ACTION_SEND) {
+            setIntent(intent)
+            recreate()
         }
     }
 }
@@ -115,6 +145,14 @@ fun App(initial: Scr = Scr.Home) {
         is Scr.Result -> ResultScreen(ctx, s.jobId) { scr = it }
         is Scr.Tune -> TuneScreen(ctx, s.jobId) { scr = it }
     }
+}
+
+fun queryDisplayName(ctx: Context, uri: android.net.Uri): String? {
+    return try {
+        ctx.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+            if (c.moveToFirst()) c.getString(0) else null
+        }
+    } catch (_: Throwable) { null }
 }
 
 @Composable
@@ -140,6 +178,7 @@ fun HomeScreen(ctx: Context, go: (Scr) -> Unit) {
                     ctx.contentResolver.openInputStream(uri)?.use { inp ->
                         File(jobDir, "source.mp4").outputStream().use { out -> inp.copyTo(out) }
                     }
+                    queryDisplayName(ctx, uri)?.let { File(jobDir, "name.txt").writeText(it) }
                 }
                 copying = false
                 go(Scr.NewJob(jobId))
@@ -219,10 +258,23 @@ fun NewJobScreen(ctx: Context, jobId: String, go: (Scr) -> Unit) {
     var lang by remember { mutableStateOf("Korean") }
     var key by remember { mutableStateOf(0) }
     val langs = listOf("Korean", "Chinese", "English")
+    val jscope = rememberCoroutineScope()
+    val txtPick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) jscope.launch {
+            val t = withContext(Dispatchers.IO) {
+                runCatching { ctx.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() } }.getOrNull()
+            }
+            if (t != null) lyrics = t
+        }
+    }
     Column(Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState())) {
         Text("新工作 $jobId", style = MaterialTheme.typography.titleLarge)
         Spacer(Modifier.height(8.dp))
-        Text("歌詞（每行一句；可用 「歌詞 || 中文翻譯」）")
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("歌詞（每行一句；可用 「歌詞 || 中文翻譯」）")
+            Spacer(Modifier.width(8.dp))
+            Button(onClick = { txtPick.launch(arrayOf("text/plain")) }) { Text("匯入 .txt") }
+        }
         Spacer(Modifier.height(6.dp))
         OutlinedTextField(
             value = lyrics, onValueChange = { lyrics = it },
@@ -234,6 +286,46 @@ fun NewJobScreen(ctx: Context, jobId: String, go: (Scr) -> Unit) {
         var searching by remember { mutableStateOf(false) }
         var lrcMsg by remember { mutableStateOf("") }
         val scope = rememberCoroutineScope()
+        var info by remember { mutableStateOf("") }
+        LaunchedEffect(jobId) {
+            val jd = File(File(ctx.filesDir, "jobs"), jobId)
+            val res = withContext(Dispatchers.IO) {
+                val src = File(jd, "source.mp4")
+                var k = 0
+                while ((!src.exists() || src.length() == 0L) && k++ < 200) { Thread.sleep(100) }
+                var nm = ""
+                var durMs = 0L
+                var w = 0
+                var h = 0
+                if (src.exists() && src.length() > 0) {
+                    try { nm = File(jd, "name.txt").readText().trim() } catch (_: Throwable) {}
+                    try {
+                        val mmr = android.media.MediaMetadataRetriever()
+                        mmr.setDataSource(src.absolutePath)
+                        durMs = mmr.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0L
+                        w = mmr.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)?.toIntOrNull() ?: 0
+                        h = mmr.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)?.toIntOrNull() ?: 0
+                        mmr.release()
+                    } catch (_: Throwable) {}
+                }
+                listOf(nm, durMs.toString(), w.toString(), h.toString())
+            }
+            val nm = res[0]
+            val durMs = res[1].toLongOrNull() ?: 0L
+            val w = res[2].toIntOrNull() ?: 0
+            val h = res[3].toIntOrNull() ?: 0
+            val sb = StringBuilder()
+            if (nm.isNotBlank()) sb.append("檔名: ").append(nm).append("　")
+            if (durMs > 0) sb.append("時長 ").append(durMs / 1000).append(" 秒　")
+            if (w > 0) sb.append(w).append("×").append(h).append("　")
+            if (durMs > 600000) sb.append("⚠ 超過 10 分鐘")
+            info = sb.toString()
+            if (q.isEmpty() && nm.isNotBlank()) q = nm.substringBeforeLast('.')
+        }
+        if (info.isNotEmpty()) {
+            Text(info)
+            Spacer(Modifier.height(4.dp))
+        }
         Row(verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(value = q, onValueChange = { q = it },
                 label = { Text("歌名 歌手（LRCLIB 搜尋）") }, modifier = Modifier.weight(1f), singleLine = true)
