@@ -573,21 +573,41 @@ public class KtvPipeline {
             int maxBlock = 45000;
             try { File bf = new File(jobDir, "blockmax.txt"); if (bf.exists()) maxBlock = (int) (Double.parseDouble(readText(bf).trim()) * 1000); } catch (Exception ignored) {}
             java.util.List<int[]> ranges = new java.util.ArrayList<>();
+            File vbf = new File(jobDir, "vad_blocks.txt");
+            if (vbf.exists()) {
+                try {
+                    int prev = 0;
+                    for (String ln : java.nio.file.Files.readAllLines(vbf.toPath())) {
+                        String[] t = ln.trim().split("\\s+");
+                        if (t.length < 2) continue;
+                        int a = Integer.parseInt(t[0]), b = Integer.parseInt(t[1]);
+                        if (a >= 0 && b > a && a >= prev) { ranges.add(new int[]{a, b}); prev = b; }
+                    }
+                } catch (Throwable t) { ranges.clear(); }
+                if (!ranges.isEmpty()) log("vad override blocks=" + ranges.size());
+            }
             int cur = Math.max(0, firstVoiced - 300);
             int endMs = Math.min(durMs, lastVoiced + 500);
-            while (cur < endMs) {
-                if (endMs - cur <= maxBlock + 3000) { ranges.add(new int[]{cur, endMs}); break; }
-                int lo = cur + Math.max(5000, maxBlock - 15000), hi = cur + maxBlock + 3000;
-                int bestMid = -1, bestGap = -1;
-                for (int i = 0; i + 1 < segs2.size(); i++) {
-                    int gap = segs2.get(i + 1)[0] - segs2.get(i)[1];
-                    int mid = (segs2.get(i + 1)[0] + segs2.get(i)[1]) / 2;
-                    if (mid >= lo && mid <= hi && gap > bestGap) { bestGap = gap; bestMid = mid; }
+            if (ranges.isEmpty()) {
+                while (cur < endMs) {
+                    if (endMs - cur <= maxBlock + 3000) { ranges.add(new int[]{cur, endMs}); break; }
+                    int lo = cur + Math.max(5000, maxBlock - 15000), hi = cur + maxBlock + 3000;
+                    int bestMid = -1, bestGap = -1;
+                    for (int i = 0; i + 1 < segs2.size(); i++) {
+                        int gap = segs2.get(i + 1)[0] - segs2.get(i)[1];
+                        int mid = (segs2.get(i + 1)[0] + segs2.get(i)[1]) / 2;
+                        if (mid >= lo && mid <= hi && gap > bestGap) { bestGap = gap; bestMid = mid; }
+                    }
+                    if (bestMid < 0) bestMid = cur + maxBlock;
+                    ranges.add(new int[]{cur, bestMid});
+                    cur = bestMid;
                 }
-                if (bestMid < 0) bestMid = cur + maxBlock;
-                ranges.add(new int[]{cur, bestMid});
-                cur = bestMid;
             }
+            try {
+                StringBuilder vb = new StringBuilder();
+                for (int[] r : ranges) vb.append(r[0]).append(' ').append(r[1]).append('\n');
+                writeText(vbf, vb.toString());
+            } catch (Exception ignored) {}
             int nb = ranges.size();
             String[] texts = readText(new File(jobDir, "lyrics.txt")).replace("\r", "").split("\n");
             int nl = texts.length;
