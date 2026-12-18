@@ -54,6 +54,7 @@ import java.io.File
 sealed class Scr {
     object Home : Scr()
     object Library : Scr()
+    object Settings : Scr()
     data class NewJob(val jobId: String) : Scr()
     data class Progress(val jobId: String) : Scr()
     data class Result(val jobId: String) : Scr()
@@ -142,6 +143,7 @@ fun App(initial: Scr = Scr.Home) {
     when (val s = scr) {
         is Scr.Home -> HomeScreen(ctx) { scr = it }
         is Scr.Library -> LibraryScreen(ctx) { scr = it }
+        is Scr.Settings -> SettingsScreen(ctx) { scr = it }
         is Scr.NewJob -> NewJobScreen(ctx, s.jobId) { scr = it }
         is Scr.Progress -> ProgressScreen(ctx, s.jobId) { scr = it }
         is Scr.Result -> ResultScreen(ctx, s.jobId) { scr = it }
@@ -222,6 +224,8 @@ fun HomeScreen(ctx: Context, go: (Scr) -> Unit) {
         }) { Text("🎬 10 秒範例試玩") }
         Spacer(Modifier.height(8.dp))
         Button(onClick = { go(Scr.Library) }) { Text("📚 曲庫") }
+        Spacer(Modifier.height(4.dp))
+        Button(onClick = { go(Scr.Settings) }) { Text("⚙️ 設定") }
         Spacer(Modifier.height(4.dp))
         Text("ⓘ 開源授權", color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.clickable { showLic = true }.padding(vertical = 4.dp))
@@ -789,6 +793,71 @@ fun LibraryScreen(ctx: Context, go: (Scr) -> Unit) {
                 Text("${r.first} — ${r.second.ifBlank { "（冇檔名）" }} — ${stageLabel(r.third)}", modifier = Modifier.weight(1f))
             }
         }
+        Spacer(Modifier.height(8.dp))
+        Button(onClick = { go(Scr.Home) }) { Text("返回") }
+    }
+}
+
+// ---------------- FR-17 Settings (storage stats + clear exports / finished jobs) ----------------
+
+fun dirSize(f: File): Long = if (!f.exists()) 0L else if (f.isFile) f.length() else (f.listFiles()?.sumOf { dirSize(it) } ?: 0L)
+
+fun fmtSize(b: Long): String = when {
+    b >= 1073741824L -> String.format(java.util.Locale.US, "%.2f GB", b / 1073741824.0)
+    b >= 1048576L -> String.format(java.util.Locale.US, "%.1f MB", b / 1048576.0)
+    b >= 1024L -> String.format(java.util.Locale.US, "%.1f KB", b / 1024.0)
+    else -> "$b B"
+}
+
+@Composable
+fun SettingsScreen(ctx: Context, go: (Scr) -> Unit) {
+    var msg by remember { mutableStateOf("") }
+    var refresh by remember { mutableStateOf(0) }
+    val scope = rememberCoroutineScope()
+    val jobsDir = File(ctx.filesDir, "jobs")
+    val expDir = File(ctx.filesDir, "exports")
+    val modDir = File(ctx.filesDir, "models")
+    val sizes = remember(refresh) { longArrayOf(dirSize(jobsDir), dirSize(expDir), dirSize(modDir)) }
+    val jobsCount = remember(refresh) { jobsDir.listFiles()?.count { it.isDirectory } ?: 0 }
+    Column(Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState())) {
+        Text("⚙️ 設定", style = MaterialTheme.typography.titleLarge)
+        Spacer(Modifier.height(8.dp))
+        Text("App: ${ctx.packageName}　版本 0.1.0")
+        Spacer(Modifier.height(4.dp))
+        Text("Jobs: ${fmtSize(sizes[0])}（$jobsCount 個）")
+        Text("Exports: ${fmtSize(sizes[1])}")
+        Text("Models: ${fmtSize(sizes[2])}")
+        Text("可用空間: ${fmtSize(ctx.filesDir.usableSpace)}")
+        if (msg.isNotEmpty()) Text(msg)
+        Spacer(Modifier.height(10.dp))
+        Button(onClick = {
+            scope.launch {
+                val n = withContext(Dispatchers.IO) {
+                    var c = 0
+                    expDir.listFiles()?.forEach { if (it.delete()) c++ }
+                    c
+                }
+                msg = "已清除 exports：$n 個檔"
+                refresh++
+            }
+        }) { Text("清除 exports") }
+        Spacer(Modifier.height(6.dp))
+        Button(onClick = {
+            scope.launch {
+                val n = withContext(Dispatchers.IO) {
+                    var c = 0
+                    jobsDir.listFiles()?.forEach { d ->
+                        val st = readStage(d)
+                        if (d.isDirectory && (st == "RENDERED" || st?.startsWith("FAILED") == true)) {
+                            if (d.deleteRecursively()) c++
+                        }
+                    }
+                    c
+                }
+                msg = "已刪除已完成 jobs：$n 個"
+                refresh++
+            }
+        }) { Text("刪除已完成 jobs（清內部儲存）") }
         Spacer(Modifier.height(8.dp))
         Button(onClick = { go(Scr.Home) }) { Text("返回") }
     }
