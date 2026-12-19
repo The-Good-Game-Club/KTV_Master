@@ -1,0 +1,261 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App & Navigation -->
+    <string name="app_name">KTV</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_library">Library</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Common Actions & Labels -->
+    <string name="common_back">Back</string>
+    <string name="common_cancel">Cancel</string>
+    <string name="common_delete">Delete</string>
+    <string name="common_retry">Retry</string>
+    <string name="common_close">Close</string>
+    <string name="common_reset">Reset</string>
+    <string name="common_save">Save</string>
+    <string name="common_open">Open</string>
+    <string name="common_skip">Skip</string>
+    <string name="common_more_options">More options</string>
+    <string name="common_untitled">Untitled Song</string>
+    <string name="common_key_short">Key %1$s</string>
+    <string name="common_semitone_fmt">%1$s st</string>
+
+    <!-- Onboarding -->
+    <string name="onboard_badge">100% ON-DEVICE KARAOKE STUDIO</string>
+    <string name="onboard_title">Turn Any Song Into KTV</string>
+    <string name="onboard_subtitle">Remove vocals, sync colour-sweep lyrics, and shift key right on your phone—completely offline.</string>
+    <string name="onboard_step1_title">Pick a video or audio file</string>
+    <string name="onboard_step1_desc">Import MP4, MKV, MP3, M4A, or WAV—or share straight from another app.</string>
+    <string name="onboard_step2_title">Add or search lyrics</string>
+    <string name="onboard_step2_desc">Paste text, import .txt, or look up synced LRC lyrics with optional translations.</string>
+    <string name="onboard_step3_title">Auto karaoke video</string>
+    <string name="onboard_step3_desc">Vocal separation, forced alignment, countdown dots, and pitch shift run locally.</string>
+    <string name="onboard_notif_title">Stay notified during long renders</string>
+    <string name="onboard_notif_note">Processing takes 5–20 minutes on device. Allow notifications so KTV can alert you when your video is ready.</string>
+    <string name="onboard_cta_start">Get Started</string>
+
+    <!-- Home -->
+    <string name="home_tagline">On-device Karaoke Maker</string>
+    <string name="home_hero_title">Create a KTV Video</string>
+    <string name="home_btn_import">Import Video or Audio</string>
+    <string name="home_btn_importing">Copying file…</string>
+    <string name="home_import_formats">MP4, MKV, MP3, M4A, WAV • Up to 10 min</string>
+    <string name="home_demo_title">Try 10-Second Demo</string>
+    <string name="home_demo_subtitle">Preview the full KTV pipeline with a built-in clip</string>
+    <string name="home_section_recent">Recent Projects</string>
+    <string name="home_see_all">See all</string>
+    <string name="home_empty_title">Ready for your first track</string>
+    <string name="home_empty">Import a video or song above, or try the 10-second demo to see colour-sweep lyrics in action.</string>
+    <string name="home_banner_active_title">Processing in background</string>
+    <string name="home_banner_active_sub">%1$s • %2$s</string>
+    <string name="home_banner_paused_title">Unfinished project</string>
+    <string name="home_banner_paused_sub">%1$s • Tap to resume from %2$s</string>
+    <string name="home_job_active_guard">A song is currently processing. Wait for it to finish or stop it before starting another.</string>
+
+    <!-- New Job -->
+    <string name="newjob_title">New KTV Project</string>
+    <string name="newjob_preparing_file">Preparing media file…</string>
+    <string name="newjob_audio_only_badge">Audio only • Renders 720p dark lyrics video</string>
+    <string name="newjob_meta_dur">%1$s</string>
+    <string name="newjob_warn_long_title">Long file detected (%1$s)</string>
+    <string name="newjob_warn_long_body">Songs over 10 minutes take longer and use more battery. Plugging in your charger is recommended.</string>
+    <string name="newjob_err_too_long_title">File exceeds 10-minute limit</string>
+    <string name="newjob_err_too_long_body">KTV currently supports files up to 10 minutes to keep on-device processing reliable.</string>
+    <string name="newjob_lyrics_label">Lyrics</string>
+    <string name="newjob_lines_count">%1$d lines</string>
+    <string name="newjob_lyrics_hint">Paste lyrics here (one line per sentence).\nTip: Use \"||\" to add a translation line.</string>
+    <string name="newjob_lyrics_bilingual_tip">Tip: Write \"Original lyric || Translation\" for bilingual karaoke lines.</string>
+    <string name="newjob_btn_import_txt">Import .txt</string>
+    <string name="newjob_btn_search_lrc_toggle">Search LRCLIB</string>
+    <string name="newjob_lrc_query_label">Song title &amp; artist</string>
+    <string name="newjob_btn_search_lrc">Search</string>
+    <string name="newjob_lrc_searching">Searching…</string>
+    <string name="newjob_lrc_found">Select a track (%1$d):</string>
+    <string name="newjob_lrc_not_found">No synced lyrics found. Try shorter keywords or paste lyrics below.</string>
+    <string name="newjob_lrc_applied">Applied LRC: %1$s — %2$s</string>
+    <string name="newjob_lrc_err">Could not reach LRCLIB. Check your connection or paste lyrics manually.</string>
+    <string name="newjob_lrc_detected">Synced LRC detected</string>
+    <string name="newjob_plain_detected">Plain text • Auto VAD sync</string>
+    <string name="newjob_lang_section">Vocal Language</string>
+    <string name="newjob_lang_helper">Used by the on-device lyrics aligner</string>
+    <string name="lang_korean">Korean</string>
+    <string name="lang_chinese">Chinese</string>
+    <string name="lang_english">English</string>
+    <string name="newjob_key_label">Key Shift (Pitch)</string>
+    <string name="newjob_key_original">Original (0)</string>
+    <string name="newjob_btn_start">Start Creating KTV</string>
+    <string name="newjob_start_hint">Add lyrics above to begin</string>
+    <string name="newjob_discard_title">Discard this draft?</string>
+    <string name="newjob_discard_body">Your entered lyrics and copied source file for this draft will be removed.</string>
+    <string name="newjob_discard_keep">Keep Editing</string>
+    <string name="newjob_discard_confirm">Discard</string>
+
+    <!-- Pipeline Stages (Truthful Checkpoint / Active Mapping) -->
+    <string name="stage_preparing">Preparing media &amp; AI models</string>
+    <string name="stage_extracting">Extracting audio track</string>
+    <string name="stage_separating">Separating vocals &amp; backing</string>
+    <string name="stage_aligning">Aligning lyrics &amp; subtitles</string>
+    <string name="stage_rendering">Rendering KTV video</string>
+    <string name="stage_done">Completed</string>
+    <string name="stage_failed">Failed</string>
+    <string name="stage_draft">Draft</string>
+    <string name="stage_paused">Paused</string>
+    <string name="stage_cached">Cached</string>
+    <string name="stage_longest_hint">Longest step</string>
+    <string name="stage_model_unpack_hint">First-time setup: unpacking offline AI models…</string>
+    <string name="stage_align_block_hint">Aligning lyric section %1$d…</string>
+    <string name="stage_ckpt_imported">Imported</string>
+    <string name="stage_ckpt_audio">Audio extracted</string>
+    <string name="stage_ckpt_separated">Vocals separated</string>
+    <string name="stage_ckpt_aligned">Lyrics aligned</string>
+
+    <!-- Progress -->
+    <string name="progress_title">Creating KTV</string>
+    <string name="progress_elapsed_label">Elapsed</string>
+    <string name="progress_eta_full">Approx. 5–20 min depending on song length &amp; CPU</string>
+    <string name="progress_eta_realign">Approx. 1–3 min (re-aligning with cached stems)</string>
+    <string name="progress_eta_fast">Fast rebuild: approx. 15–60 seconds</string>
+    <string name="progress_timeline_title">Stage Progress</string>
+    <string name="progress_bg_title">Safe to run in background</string>
+    <string name="progress_bg_guidance">You can lock your screen or switch apps. KTV keeps working locally and saves checkpoints at each stage.</string>
+    <string name="progress_keep_screen_on">Keep screen awake</string>
+    <string name="progress_keep_screen_on_desc">Optional. Processing continues safely with the screen off.</string>
+    <string name="progress_btn_bg">Back to Home (Keep Running)</string>
+    <string name="progress_btn_stop">Stop Job</string>
+    <string name="progress_btn_resume">Resume Processing</string>
+    <string name="progress_still_running_toast">KTV is still running in the background</string>
+    <string name="progress_thermal_title">Phone is warm — briefly paused</string>
+    <string name="progress_thermal_body">KTV paused vocal separation to let your device cool safely. It will resume automatically.</string>
+    <string name="progress_interrupted_title">Processing paused by system</string>
+    <string name="progress_interrupted_body">Android stopped the background task (low memory or time limit). Your progress up to \"%1$s\" is safely saved.</string>
+    <string name="progress_tech_details">Technical details</string>
+    <string name="progress_cancel_title">Stop processing?</string>
+    <string name="progress_cancel_body">Work completed so far is saved on your phone. You can resume later from Home, or delete this project now.</string>
+    <string name="progress_cancel_keep_running">Keep Running</string>
+    <string name="progress_cancel_stop_save">Stop &amp; Keep Progress</string>
+    <string name="progress_cancel_stop_delete">Stop &amp; Delete</string>
+
+    <!-- Errors -->
+    <string name="err_nomodels_space_title">Not enough storage for AI models</string>
+    <string name="err_nomodels_space_body">KTV needs at least 1.5 GB of free space to unpack its offline models once. Free up space and try again.</string>
+    <string name="err_nomodels_missing_title">Offline AI models unavailable</string>
+    <string name="err_nomodels_missing_body">Required vocal and alignment models could not be loaded. Reinstall from Google Play or check device storage.</string>
+    <string name="err_too_long_title">File exceeds 10-minute limit</string>
+    <string name="err_too_long_body">This track is longer than 10 minutes. Trim the track or choose a shorter file and try again.</string>
+    <string name="err_align_title">Could not align lyrics to audio</string>
+    <string name="err_align_body">Check that the lyrics match the selected vocal language and format, or try plain text without timestamps.</string>
+    <string name="err_render_title">Video rendering failed</string>
+    <string name="err_render_body">Your separated backing track and lyrics are still saved. Check free storage and tap Retry to rebuild quickly.</string>
+    <string name="err_generic_title">Processing did not complete</string>
+    <string name="err_generic_body">Something interrupted local processing. Tap Retry to resume from the last saved step.</string>
+    <string name="err_open_settings">Open Storage Settings</string>
+    <string name="err_edit_lyrics">Edit Lyrics</string>
+
+    <!-- Result -->
+    <string name="result_title">KTV Ready</string>
+    <string name="result_badge_ready">READY TO SING</string>
+    <string name="result_play_video">Play preview</string>
+    <string name="result_analysis_title">Vocal &amp; Key Analysis</string>
+    <string name="result_orig_key">Original Key</string>
+    <string name="result_vocal_range">Vocal Range</string>
+    <string name="result_pitch_shift">Pitch Shift</string>
+    <string name="result_btn_save_gallery">Save to Gallery</string>
+    <string name="result_btn_saving">Saving…</string>
+    <string name="result_btn_saved">Saved to Movies/KTV</string>
+    <string name="result_saved_as">Saved as: %1$s</string>
+    <string name="result_save_failed">Could not save to Gallery: %1$s</string>
+    <string name="result_btn_share">Share Video</string>
+    <string name="result_share_chooser">Share KTV Video</string>
+    <string name="result_share_failed">Could not share video: %1$s</string>
+    <string name="result_btn_tune">Tune Lyrics &amp; Key</string>
+    <string name="result_btn_rerender">Re-render Video</string>
+    <string name="result_btn_rerender_sub">Fast rebuild using cached vocals &amp; lyrics</string>
+    <string name="result_missing_video">Output video is missing. Re-render to rebuild it quickly from cached audio.</string>
+    <string name="result_no_player">No video player app found on this device.</string>
+
+    <!-- Tune -->
+    <string name="tune_title">Tune Subtitles</string>
+    <string name="tune_warnings_pill">%1$d to check</string>
+    <string name="tune_play">Play Original</string>
+    <string name="tune_pause">Pause</string>
+    <string name="tune_seek_line">From Line</string>
+    <string name="tune_flag_short">Check timing</string>
+    <string name="tune_btn_tap_sync">Tap as Sung (Line %1$d)</string>
+    <string name="tune_nudge_minus">-0.2s</string>
+    <string name="tune_nudge_plus">+0.2s</string>
+    <string name="tune_ripple">Ripple</string>
+    <string name="tune_ripple_desc">Also shift following lines</string>
+    <string name="tune_vad_title">Instrumental Cut Points (VAD)</string>
+    <string name="tune_vad_desc">Adjust automatic silence split boundaries by ±0.5s</string>
+    <string name="tune_vad_cut_label">Cut %1$d: %2$.1fs</string>
+    <string name="tune_btn_realign">Apply Cut Points &amp; Re-align</string>
+    <string name="tune_realign_confirm_title">Re-align with new cut points?</string>
+    <string name="tune_realign_confirm_body">KTV will re-run lyric alignment using your updated boundaries and rebuild the video (skips vocal separation, ~1–3 min).</string>
+    <string name="tune_btn_save_render">Save &amp; Re-render</string>
+    <string name="tune_empty">No aligned lyric lines found for this project.</string>
+    <string name="tune_unsaved_title">Unsaved timing changes</string>
+    <string name="tune_unsaved_body">Save and re-render your video so your subtitle or key edits take effect?</string>
+    <string name="tune_unsaved_discard">Discard</string>
+
+    <!-- Library -->
+    <string name="library_title">Library</string>
+    <string name="library_count">%1$d / %2$d</string>
+    <string name="library_search_hint">Search by song name or ID</string>
+    <string name="library_filter_all">All</string>
+    <string name="library_filter_done">Completed</string>
+    <string name="library_filter_active">In Progress</string>
+    <string name="library_filter_failed">Failed</string>
+    <string name="library_export">Export</string>
+    <string name="library_export_sheet_title">Export Song Library</string>
+    <string name="library_export_csv">Export as CSV</string>
+    <string name="library_export_csv_desc">Spreadsheet-friendly song list</string>
+    <string name="library_export_html">Export as HTML</string>
+    <string name="library_export_html_desc">Searchable offline web catalog</string>
+    <string name="library_exported_toast">Exported %1$s</string>
+    <string name="library_export_failed">Export failed: %1$s</string>
+    <string name="library_empty_title">Your library is empty</string>
+    <string name="library_empty_body">Import a video or song from Home to build your karaoke collection.</string>
+    <string name="library_empty_cta">Go to Home</string>
+    <string name="library_no_match">No songs match your search or filter.</string>
+    <string name="library_clear_search">Clear Search</string>
+
+    <!-- Delete Dialogs -->
+    <string name="delete_job_title">Delete \"%1$s\"?</string>
+    <string name="delete_job_body">This removes temporary project files from KTV. Videos already saved to your Gallery will stay intact.</string>
+    <string name="delete_finished_title">Delete finished projects?</string>
+    <string name="delete_finished_body">Removes completed and failed projects inside the app. Active jobs and videos saved to Movies/KTV will not be affected.</string>
+    <string name="delete_finished_toast">Deleted %1$d finished projects</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_sec_general">General</string>
+    <string name="settings_sec_storage">Storage &amp; Cleanup</string>
+    <string name="settings_sec_about">About</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_lang_system">Follow System</string>
+    <string name="settings_lang_en">English</string>
+    <string name="settings_lang_zh">繁體中文</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_theme_dark">Dark (Stage)</string>
+    <string name="settings_theme_system">Follow System</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_notifications">Notifications</string>
+    <string name="settings_notif_allowed">Allowed</string>
+    <string name="settings_notif_off">Off</string>
+    <string name="settings_storage_projects">Projects (%1$d)</string>
+    <string name="settings_storage_models">Offline AI Models</string>
+    <string name="settings_storage_models_note">Required for on-device separation &amp; sync</string>
+    <string name="settings_storage_exports">Exported Lists</string>
+    <string name="settings_storage_free">Device Free Space</string>
+    <string name="settings_storage_low_warn">Low storage — clear finished projects to keep video rendering smooth.</string>
+    <string name="settings_clear_exports">Clear Exported Files</string>
+    <string name="settings_cleared_exports_toast">Cleared %1$d exported files</string>
+    <string name="settings_delete_finished">Delete Finished Projects</string>
+    <string name="settings_version">Version</string>
+    <string name="settings_licenses">Open-Source Licenses</string>
+    <string name="settings_licenses_intro">This app uses the following open-source components (unmodified unless noted):</string>
+    <string name="settings_licenses_footer">Full license texts are available in each project\'s repository.</string>
+    <string name="settings_privacy">Privacy Policy</string>
+    <string name="settings_privacy_body">All audio/video processing happens 100% locally on your device. KTV operates no servers and collects no personal data.\n\nNetwork access is only used when you tap \"Search\" to look up song lyrics via lrclib.net (sending only your search keywords).</string>
+</resources>

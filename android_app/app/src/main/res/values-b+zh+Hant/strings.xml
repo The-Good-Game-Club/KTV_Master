@@ -1,0 +1,261 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App & Navigation -->
+    <string name="app_name">KTV</string>
+    <string name="nav_home">首頁</string>
+    <string name="nav_library">曲庫</string>
+    <string name="nav_settings">設定</string>
+
+    <!-- Common Actions & Labels -->
+    <string name="common_back">返回</string>
+    <string name="common_cancel">取消</string>
+    <string name="common_delete">刪除</string>
+    <string name="common_retry">重試</string>
+    <string name="common_close">關閉</string>
+    <string name="common_reset">重設</string>
+    <string name="common_save">儲存</string>
+    <string name="common_open">開啟</string>
+    <string name="common_skip">略過</string>
+    <string name="common_more_options">更多選項</string>
+    <string name="common_untitled">未命名歌曲</string>
+    <string name="common_key_short">調性 %1$s</string>
+    <string name="common_semitone_fmt">%1$s 半音</string>
+
+    <!-- Onboarding -->
+    <string name="onboard_badge">100% 本機離線 KTV 工作站</string>
+    <string name="onboard_title">把任何歌曲變成 KTV</string>
+    <string name="onboard_subtitle">在手機上直接完成去人聲、逐字走色字幕與升降 Key，無須上傳雲端。</string>
+    <string name="onboard_step1_title">選取影片或音檔</string>
+    <string name="onboard_step1_desc">支援 MP4、MKV、MP3、M4A、WAV，亦可由其他 App 直接分享匯入。</string>
+    <string name="onboard_step2_title">貼上或搜尋歌詞</string>
+    <string name="onboard_step2_desc">支援貼上文字、匯入 .txt、搜尋 LRCLIB 同步歌詞，並支援雙語翻譯。</string>
+    <string name="onboard_step3_title">全自動製作卡拉 OK 影片</string>
+    <string name="onboard_step3_desc">人聲分離、歌詞對齊、●●● 倒數提示與升降調皆於本機自動完成。</string>
+    <string name="onboard_notif_title">背景製作完成時即時提醒</string>
+    <string name="onboard_notif_note">本機處理需時約 5–20 分鐘。允許通知後，您可鎖定螢幕，完成時會立即提醒您。</string>
+    <string name="onboard_cta_start">開始使用</string>
+
+    <!-- Home -->
+    <string name="home_tagline">本機卡拉 OK 影片製作器</string>
+    <string name="home_hero_title">製作 KTV 影片</string>
+    <string name="home_btn_import">匯入影片或音檔</string>
+    <string name="home_btn_importing">正在匯入檔案…</string>
+    <string name="home_import_formats">支援 MP4、MKV、MP3、M4A、WAV・最長 10 分鐘</string>
+    <string name="home_demo_title">10 秒範例試玩</string>
+    <string name="home_demo_subtitle">以內建範例短片體驗完整 KTV 製作流程</string>
+    <string name="home_section_recent">最近專案</string>
+    <string name="home_see_all">查看全部</string>
+    <string name="home_empty_title">準備好製作第一首歌了嗎？</string>
+    <string name="home_empty">從上方匯入影片或音檔，或先試玩 10 秒範例感受逐字走色效果。</string>
+    <string name="home_banner_active_title">正在背景製作</string>
+    <string name="home_banner_active_sub">%1$s • %2$s</string>
+    <string name="home_banner_paused_title">未完成的專案</string>
+    <string name="home_banner_paused_sub">%1$s • 點擊從「%2$s」繼續</string>
+    <string name="home_job_active_guard">目前已有歌曲正在處理中。請等待完成或先停止現有任務。</string>
+
+    <!-- New Job -->
+    <string name="newjob_title">建立 KTV 專案</string>
+    <string name="newjob_preparing_file">正在準備媒體檔案…</string>
+    <string name="newjob_audio_only_badge">純音檔・將輸出 720p 黑底歌詞影片</string>
+    <string name="newjob_meta_dur">%1$s</string>
+    <string name="newjob_warn_long_title">檔案長度超過 10 分鐘（%1$s）</string>
+    <string name="newjob_warn_long_body">較長歌曲會明顯增加處理時間與耗電量，建議先接上充電器。</string>
+    <string name="newjob_err_too_long_title">檔案超過 10 分鐘上限</string>
+    <string name="newjob_err_too_long_body">為確保本機穩定處理，目前僅支援 10 分鐘以內的影片或音檔。</string>
+    <string name="newjob_lyrics_label">歌詞</string>
+    <string name="newjob_lines_count">%1$d 行</string>
+    <string name="newjob_lyrics_hint">在此貼上歌詞（每行一句）。\n提示：可用「||」加上雙語翻譯。</string>
+    <string name="newjob_lyrics_bilingual_tip">提示：每行輸入「原文歌詞 || 中文翻譯」即可生成雙語字幕。</string>
+    <string name="newjob_btn_import_txt">匯入 .txt</string>
+    <string name="newjob_btn_search_lrc_toggle">搜尋 LRCLIB</string>
+    <string name="newjob_lrc_query_label">歌名與歌手</string>
+    <string name="newjob_btn_search_lrc">搜尋</string>
+    <string name="newjob_lrc_searching">搜尋中…</string>
+    <string name="newjob_lrc_found">請選擇一首（%1$d）：</string>
+    <string name="newjob_lrc_not_found">找不到同步歌詞，請嘗試縮短關鍵字或直接貼上歌詞。</string>
+    <string name="newjob_lrc_applied">已填入 LRC：%1$s — %2$s</string>
+    <string name="newjob_lrc_err">無法連線至 LRCLIB，請檢查網路或手動貼上歌詞。</string>
+    <string name="newjob_lrc_detected">已偵測時間軸 LRC</string>
+    <string name="newjob_plain_detected">純文字・自動 VAD 切段對齊</string>
+    <string name="newjob_lang_section">歌曲語言</string>
+    <string name="newjob_lang_helper">供本機歌詞對齊模型使用</string>
+    <string name="lang_korean">韓語</string>
+    <string name="lang_chinese">中文</string>
+    <string name="lang_english">英語</string>
+    <string name="newjob_key_label">升降調（Key）</string>
+    <string name="newjob_key_original">原調 (0)</string>
+    <string name="newjob_btn_start">開始製作 KTV</string>
+    <string name="newjob_start_hint">請先填入歌詞即可開始</string>
+    <string name="newjob_discard_title">捨棄此草稿？</string>
+    <string name="newjob_discard_body">將會清除目前輸入的歌詞與已複製的暫存檔案。</string>
+    <string name="newjob_discard_keep">繼續編輯</string>
+    <string name="newjob_discard_confirm">捨棄</string>
+
+    <!-- Pipeline Stages (Truthful Checkpoint / Active Mapping) -->
+    <string name="stage_preparing">準備媒體與 AI 模型</string>
+    <string name="stage_extracting">擷取音軌</string>
+    <string name="stage_separating">分離人聲與伴奏</string>
+    <string name="stage_aligning">對齊歌詞與建立字幕</string>
+    <string name="stage_rendering">燒錄 KTV 影片</string>
+    <string name="stage_done">已完成</string>
+    <string name="stage_failed">失敗</string>
+    <string name="stage_draft">草稿</string>
+    <string name="stage_paused">已暫停</string>
+    <string name="stage_cached">已快取</string>
+    <string name="stage_longest_hint">最耗時步驟</string>
+    <string name="stage_model_unpack_hint">首次使用：正在準備離線 AI 模型…</string>
+    <string name="stage_align_block_hint">正在對齊第 %1$d 段歌詞…</string>
+    <string name="stage_ckpt_imported">已匯入</string>
+    <string name="stage_ckpt_audio">已擷取音軌</string>
+    <string name="stage_ckpt_separated">已完成人聲分離</string>
+    <string name="stage_ckpt_aligned">已完成歌詞對齊</string>
+
+    <!-- Progress -->
+    <string name="progress_title">正在製作 KTV</string>
+    <string name="progress_elapsed_label">已用時間</string>
+    <string name="progress_eta_full">預估約 5–20 分鐘（視歌曲長度與手機效能而定）</string>
+    <string name="progress_eta_realign">預估約 1–3 分鐘（使用已快取伴奏重新對齊）</string>
+    <string name="progress_eta_fast">快速重燒：預估約 15–60 秒</string>
+    <string name="progress_timeline_title">處理進度</string>
+    <string name="progress_bg_title">可放心切換至背景執行</string>
+    <string name="progress_bg_guidance">您可以鎖定螢幕或切換其他 App，KTV 會在本機持續處理並於每階段保存進度。</string>
+    <string name="progress_keep_screen_on">處理時保持螢幕常亮</string>
+    <string name="progress_keep_screen_on_desc">可選。即使關閉螢幕，背景任務仍會安全執行。</string>
+    <string name="progress_btn_bg">返回首頁（背景繼續）</string>
+    <string name="progress_btn_stop">停止任務</string>
+    <string name="progress_btn_resume">繼續處理</string>
+    <string name="progress_still_running_toast">KTV 仍在背景持續處理中</string>
+    <string name="progress_thermal_title">手機溫度偏高，已暫時停頓降溫</string>
+    <string name="progress_thermal_body">為保護裝置，人聲分離已暫時停頓，降溫後將自動繼續，無須任何操作。</string>
+    <string name="progress_interrupted_title">系統已暫停背景處理</string>
+    <string name="progress_interrupted_body">Android 因記憶體或時間限制中止了背景任務。截至「%1$s」的進度均已安全保留。</string>
+    <string name="progress_tech_details">技術詳情</string>
+    <string name="progress_cancel_title">確定停止處理？</string>
+    <string name="progress_cancel_body">目前完成的步驟會保留在手機上，您可稍後從首頁繼續，或立即刪除此專案釋放空間。</string>
+    <string name="progress_cancel_keep_running">繼續執行</string>
+    <string name="progress_cancel_stop_save">停止並保留進度</string>
+    <string name="progress_cancel_stop_delete">停止並刪除專案</string>
+
+    <!-- Errors -->
+    <string name="err_nomodels_space_title">儲存空間不足，無法準備 AI 模型</string>
+    <string name="err_nomodels_space_body">首次使用需至少 1.5 GB 可用空間以建立離線模型。請清理空間後再試一次。</string>
+    <string name="err_nomodels_missing_title">找不到離線 AI 模型</string>
+    <string name="err_nomodels_missing_body">無法載入必要的人聲與對齊模型。請確認儲存空間，或從 Google Play 重新安裝 App。</string>
+    <string name="err_too_long_title">檔案超過 10 分鐘上限</string>
+    <string name="err_too_long_body">這首歌曲超過 10 分鐘上限。請裁剪或改選較短的檔案後重試。</string>
+    <string name="err_align_title">歌詞對齊失敗</string>
+    <string name="err_align_body">請確認歌詞與所選歌曲語言相符且格式正確，或改用純文字歌詞再試一次。</string>
+    <string name="err_render_title">影片燒錄失敗</string>
+    <string name="err_render_body">已分離的伴奏與歌詞皆已保留。請確認手機剩餘空間後點擊「重試」，可快速重新燒錄。</string>
+    <string name="err_generic_title">處理未能完成</string>
+    <string name="err_generic_body">本機處理過程發生中斷。點擊「重試」可從上次保存的階段繼續。</string>
+    <string name="err_open_settings">開啟儲存空間設定</string>
+    <string name="err_edit_lyrics">修改歌詞</string>
+
+    <!-- Result -->
+    <string name="result_title">製作完成</string>
+    <string name="result_badge_ready">準備開唱</string>
+    <string name="result_play_video">播放預覽</string>
+    <string name="result_analysis_title">音域與調性分析</string>
+    <string name="result_orig_key">原曲調性</string>
+    <string name="result_vocal_range">人聲音域</string>
+    <string name="result_pitch_shift">目前升降調</string>
+    <string name="result_btn_save_gallery">儲存至相簿</string>
+    <string name="result_btn_saving">儲存中…</string>
+    <string name="result_btn_saved">已存至 Movies/KTV</string>
+    <string name="result_saved_as">檔名：%1$s</string>
+    <string name="result_save_failed">儲存至相簿失敗：%1$s</string>
+    <string name="result_btn_share">分享影片</string>
+    <string name="result_share_chooser">分享 KTV 影片</string>
+    <string name="result_share_failed">分享失敗：%1$s</string>
+    <string name="result_btn_tune">微調字幕與調性</string>
+    <string name="result_btn_rerender">重新燒錄影片</string>
+    <string name="result_btn_rerender_sub">跳過人聲分離，快速重新燒錄</string>
+    <string name="result_missing_video">找不到輸出影片檔案，請點擊「重新燒錄」以快取音訊快速重建。</string>
+    <string name="result_no_player">此裝置找不到可播放影片的應用程式。</string>
+
+    <!-- Tune -->
+    <string name="tune_title">字幕與調性微調</string>
+    <string name="tune_warnings_pill">%1$d 句待檢查</string>
+    <string name="tune_play">播放原聲</string>
+    <string name="tune_pause">暫停</string>
+    <string name="tune_seek_line">從此句播</string>
+    <string name="tune_flag_short">需檢查時間</string>
+    <string name="tune_btn_tap_sync">唱到即按（第 %1$d 句）</string>
+    <string name="tune_nudge_minus">-0.2s</string>
+    <string name="tune_nudge_plus">+0.2s</string>
+    <string name="tune_ripple">連動後續</string>
+    <string name="tune_ripple_desc">一併平移之後所有歌詞</string>
+    <string name="tune_vad_title">間奏切點（VAD 邊界）</string>
+    <string name="tune_vad_desc">以 ±0.5 秒微調自動切段邊界</string>
+    <string name="tune_vad_cut_label">切點 %1$d：%2$.1f 秒</string>
+    <string name="tune_btn_realign">套用切點並重新對齊</string>
+    <string name="tune_realign_confirm_title">套用新切點並重新對齊？</string>
+    <string name="tune_realign_confirm_body">將以更新後的邊界重新對齊歌詞並燒錄影片（跳過人聲分離，約需 1–3 分鐘）。</string>
+    <string name="tune_btn_save_render">儲存並重新燒錄</string>
+    <string name="tune_empty">此專案找不到已對齊的歌詞資料。</string>
+    <string name="tune_unsaved_title">尚有未儲存的微調</string>
+    <string name="tune_unsaved_body">是否儲存並重新燒錄影片，以套用字幕或升降調修改？</string>
+    <string name="tune_unsaved_discard">捨棄修改</string>
+
+    <!-- Library -->
+    <string name="library_title">曲庫</string>
+    <string name="library_count">%1$d / %2$d</string>
+    <string name="library_search_hint">搜尋歌名或專案編號</string>
+    <string name="library_filter_all">全部</string>
+    <string name="library_filter_done">已完成</string>
+    <string name="library_filter_active">處理中</string>
+    <string name="library_filter_failed">失敗</string>
+    <string name="library_export">匯出</string>
+    <string name="library_export_sheet_title">匯出曲庫清單</string>
+    <string name="library_export_csv">匯出 CSV</string>
+    <string name="library_export_csv_desc">適合試算表開啟的歌曲清單</string>
+    <string name="library_export_html">匯出 HTML</string>
+    <string name="library_export_html_desc">內建搜尋功能的離線網頁曲目表</string>
+    <string name="library_exported_toast">已匯出 %1$s</string>
+    <string name="library_export_failed">匯出失敗：%1$s</string>
+    <string name="library_empty_title">曲庫目前為空</string>
+    <string name="library_empty_body">前往首頁匯入影片或音檔，建立您的個人卡拉 OK 曲庫。</string>
+    <string name="library_empty_cta">前往首頁</string>
+    <string name="library_no_match">找不到符合搜尋或篩選條件的歌曲。</string>
+    <string name="library_clear_search">清除搜尋</string>
+
+    <!-- Delete Dialogs -->
+    <string name="delete_job_title">刪除「%1$s」？</string>
+    <string name="delete_job_body">這會移除 App 內的專案暫存檔，已儲存至相簿的影片不受影響。</string>
+    <string name="delete_finished_title">刪除已完成專案？</string>
+    <string name="delete_finished_body">將移除 App 內所有已完成及失敗的專案。進行中的任務及已儲存至 Movies/KTV 的影片皆不受影響。</string>
+    <string name="delete_finished_toast">已刪除 %1$d 個已完成／失敗專案</string>
+
+    <!-- Settings -->
+    <string name="settings_title">設定</string>
+    <string name="settings_sec_general">一般</string>
+    <string name="settings_sec_storage">儲存空間與清理</string>
+    <string name="settings_sec_about">關於</string>
+    <string name="settings_language">語言</string>
+    <string name="settings_lang_system">跟隨系統</string>
+    <string name="settings_lang_en">English</string>
+    <string name="settings_lang_zh">繁體中文</string>
+    <string name="settings_appearance">外觀主題</string>
+    <string name="settings_theme_dark">深色（舞台模式）</string>
+    <string name="settings_theme_system">跟隨系統</string>
+    <string name="settings_theme_light">淺色</string>
+    <string name="settings_notifications">通知權限</string>
+    <string name="settings_notif_allowed">已開啟</string>
+    <string name="settings_notif_off">未開啟</string>
+    <string name="settings_storage_projects">專案檔案（%1$d 個）</string>
+    <string name="settings_storage_models">離線 AI 模型</string>
+    <string name="settings_storage_models_note">本機人聲分離與歌詞對齊所需</string>
+    <string name="settings_storage_exports">匯出清單</string>
+    <string name="settings_storage_free">裝置可用空間</string>
+    <string name="settings_storage_low_warn">剩餘空間偏低，建議刪除已完成專案以確保影片燒錄順利。</string>
+    <string name="settings_clear_exports">清除匯出檔案</string>
+    <string name="settings_cleared_exports_toast">已清除 %1$d 個匯出檔案</string>
+    <string name="settings_delete_finished">刪除已完成與失敗專案</string>
+    <string name="settings_version">版本</string>
+    <string name="settings_licenses">開源元件與授權</string>
+    <string name="settings_licenses_intro">本 App 使用以下開源元件（全部原封不動使用，除另有註明）：</string>
+    <string name="settings_licenses_footer">詳細授權條文見各專案原始倉庫。</string>
+    <string name="settings_privacy">隱私權政策</string>
+    <string name="settings_privacy_body">所有音訊與影片處理皆 100% 於您的裝置本機完成。KTV 不設任何伺服器，亦不收集或上傳任何個人資料。\n\n網路連線僅於您手動點擊「搜尋歌詞」時用於查詢 lrclib.net（僅傳送您輸入的搜尋關鍵字）。</string>
+</resources>

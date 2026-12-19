@@ -256,3 +256,5 @@ prototype/p0b/pipe_out/
 prototype/p0b/align_inputs/fonts/
 prototype/p0b/testapp_inputs/fonts/
 prototype/p0b/*.aar
+
+android_app/side_build/

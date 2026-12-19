@@ -10,8 +10,9 @@
     <application
         android:allowBackup="false"
         android:extractNativeLibs="true"
-        android:label="KTV"
-        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        android:label="@string/app_name"
+        android:localeConfig="@xml/locales_config"
+        android:theme="@android:style/Theme.Material.NoActionBar">
         <activity
             android:name=".MainActivity"
             android:exported="true">
