@@ -32,7 +32,8 @@ if 'compose-compiler-gradle-plugin' not in t2:
 PY
 PROPS_FILE=/mnt/c/android-keys/official_llm.properties
 if [ -f "$PROPS_FILE" ]; then
-  getp(){ grep "^$1=" "$PROPS_FILE" | head -1 | cut -d= -f2- | tr -d ''; }
+  getp(){ grep "^$1=" "$PROPS_FILE" | head -1 | cut -d= -f2- | tr -d '
+'; }
   export ORG_GRADLE_PROJECT_officialLlmBase="$(getp officialLlmBase)"
   export ORG_GRADLE_PROJECT_officialLlmModel="$(getp officialLlmModel)"
   export ORG_GRADLE_PROJECT_officialLlmKey="$(getp officialLlmKey)"
@@ -41,6 +42,6 @@ export ANDROID_SDK_ROOT=/opt/android
 export ANDROID_HOME=/opt/android
 chmod +x gradlew
 ./gradlew :app:bundlePlayRelease -PwithAssetPack --no-daemon \
-  -PuploadProps="$PROPS" 2>&1 | tail -20
+  -PuploadProps="$PROPS" 2>&1 | tee /mnt/c/android-keys/upload_build_full.log | tail -25
 cp app/build/outputs/bundle/playRelease/app-play-release.aab /mnt/c/Users/user/Desktop/KTV_Master_v2/android_app/aab_build/app-play-UPLOAD.aab && echo COPIED_UPLOAD_AAB
 ls -la /mnt/c/Users/user/Desktop/KTV_Master_v2/android_app/aab_build/
