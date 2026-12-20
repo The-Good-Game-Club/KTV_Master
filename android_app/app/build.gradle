@@ -10,9 +10,15 @@ android {
         applicationId "com.ggcktv.app"
         minSdk 35
         targetSdk 36
-        versionCode 1
-        versionName "0.1.0"
+        versionCode 2
+        versionName "1.1.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        def llmBase = (project.findProperty('officialLlmBase') ?: '').toString().replace('\\', '\\\\').replace('"', '\\"')
+        def llmModel = (project.findProperty('officialLlmModel') ?: '').toString().replace('\\', '\\\\').replace('"', '\\"')
+        def llmKey = (project.findProperty('officialLlmKey') ?: '').toString().replace('\\', '\\\\').replace('"', '\\"')
+        buildConfigField "String", "OFFICIAL_LLM_BASE", "\"${llmBase}\""
+        buildConfigField "String", "OFFICIAL_LLM_MODEL", "\"${llmModel}\""
+        buildConfigField "String", "OFFICIAL_LLM_KEY", "\"${llmKey}\""
     }
 
     flavorDimensions "dist"
@@ -27,7 +33,10 @@ android {
     }
     kotlinOptions { jvmTarget = '11' }
 
-    buildFeatures { compose true }
+    buildFeatures {
+        compose true
+        buildConfig true
+    }
 
     packaging {
         jniLibs { useLegacyPackaging = true }

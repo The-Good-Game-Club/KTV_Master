@@ -1,0 +1,14 @@
+{
+  "skill_id": "ktv_finetune",
+  "version": "1.0.0",
+  "schema_version": 1,
+  "limits": {
+    "max_ops": 20,
+    "max_single_shift_ms": 15000,
+    "max_ripple_shift_ms": 10000,
+    "max_line_duration_ms": 30000,
+    "min_word_duration_ms": 80,
+    "max_text_len_per_line": 120,
+    "max_words_context": 450
+  }
+}

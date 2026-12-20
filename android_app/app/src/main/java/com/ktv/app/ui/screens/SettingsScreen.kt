@@ -26,6 +26,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
@@ -33,6 +35,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -52,14 +55,25 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import com.ktv.app.BuildConfig
 import com.ktv.app.FlavorInfo
 import com.ktv.app.LICENSES_LIST
 import com.ktv.app.R
 import com.ktv.app.dirSize
 import com.ktv.app.fmtSize
 import com.ktv.app.readStage
+import com.ktv.app.ui.ai.AiPrefs
+import com.ktv.app.ui.ai.AiProviderMode
+import com.ktv.app.ui.ai.ConfigIssue
+import com.ktv.app.ui.ai.ConfigResolution
+import com.ktv.app.ui.ai.LlmCallResult
+import com.ktv.app.ui.ai.LlmClient
+import com.ktv.app.ui.ai.LlmErrorKind
+import com.ktv.app.ui.ai.SecureKeyStore
 import com.ktv.app.ui.components.ConfirmDialog
 import com.ktv.app.ui.components.KtvCard
 import com.ktv.app.ui.components.SectionHeader
@@ -98,6 +112,21 @@ fun SettingsScreen(
     var showLicensesDialog by remember { mutableStateOf(false) }
     var showPrivacyDialog by remember { mutableStateOf(false) }
     var showDeleteFinishedConfirm by remember { mutableStateOf(false) }
+
+    // AI Fine-Tune settings state
+    var aiMode by remember { mutableStateOf(AiPrefs.getMode(ctx)) }
+    val officialRem = AiPrefs.getOfficialRemaining(ctx)
+    val officialAvailable = AiPrefs.isOfficialInBuild()
+    var selfBaseUrl by remember { mutableStateOf(AiPrefs.getSelfBaseUrl(ctx)) }
+    var selfModel by remember { mutableStateOf(AiPrefs.getSelfModel(ctx)) }
+    var maskedApiKey by remember { mutableStateOf(SecureKeyStore.maskedKey(SecureKeyStore.loadApiKey(ctx))) }
+    var showAiModeSheet by remember { mutableStateOf(false) }
+    var showBaseUrlDialog by remember { mutableStateOf(false) }
+    var showModelDialog by remember { mutableStateOf(false) }
+    var showApiKeyDialog by remember { mutableStateOf(false) }
+    var testingConn by remember { mutableStateOf(false) }
+    var testStatusText by remember { mutableStateOf<String?>(null) }
+    var testStatusOk by remember { mutableStateOf(false) }
 
     val currentLang = AppPrefs.getAppLanguage(ctx)
     val notifAllowed = if (Build.VERSION.SDK_INT >= 33) {
@@ -222,6 +251,130 @@ fun SettingsScreen(
                             } catch (_: Throwable) {}
                         },
                     )
+                }
+            }
+
+            Spacer(Modifier.height(20.dp))
+
+            // AI FINE-TUNE (OpenAI-compatible: Official 3 free / Own API Key)
+            SectionHeader(title = stringResource(R.string.settings_sec_ai))
+            Spacer(Modifier.height(8.dp))
+            KtvCard(
+                modifier = Modifier.fillMaxWidth(),
+                contentPadding = PaddingValues(0.dp),
+            ) {
+                Column {
+                    val modeDisplay = if (aiMode == AiProviderMode.OFFICIAL) {
+                        stringResource(R.string.settings_ai_mode_official_short, officialRem, AiPrefs.OFFICIAL_FREE_QUOTA)
+                    } else {
+                        stringResource(R.string.settings_ai_mode_self_short)
+                    }
+                    SettingsNavRow(
+                        title = stringResource(R.string.settings_ai_mode),
+                        value = modeDisplay,
+                        iconRes = R.drawable.ic_tune,
+                        onClick = { showAiModeSheet = true },
+                    )
+                    HorizontalDivider(color = cs.outlineVariant)
+
+                    if (aiMode == AiProviderMode.OFFICIAL) {
+                        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+                            val noteText = when {
+                                !officialAvailable -> stringResource(R.string.settings_ai_official_unavailable)
+                                officialRem <= 0 -> stringResource(R.string.settings_ai_official_exhausted)
+                                else -> stringResource(R.string.settings_ai_official_desc)
+                            }
+                            Text(
+                                text = noteText,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = if (!officialAvailable || officialRem <= 0) kc.warning else cs.onSurfaceVariant,
+                            )
+                        }
+                    } else {
+                        SettingsNavRow(
+                            title = stringResource(R.string.settings_ai_base_url),
+                            value = selfBaseUrl.removePrefix("https://").take(26),
+                            onClick = { showBaseUrlDialog = true },
+                        )
+                        HorizontalDivider(color = cs.outlineVariant)
+                        SettingsNavRow(
+                            title = stringResource(R.string.settings_ai_model),
+                            value = selfModel,
+                            onClick = { showModelDialog = true },
+                        )
+                        HorizontalDivider(color = cs.outlineVariant)
+                        SettingsNavRow(
+                            title = stringResource(R.string.settings_ai_api_key),
+                            value = maskedApiKey.ifEmpty { stringResource(R.string.settings_ai_api_key_not_set) },
+                            onClick = { showApiKeyDialog = true },
+                        )
+                    }
+
+                    HorizontalDivider(color = cs.outlineVariant)
+                    Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+                        OutlinedButton(
+                            onClick = {
+                                if (testingConn) return@OutlinedButton
+                                testingConn = true
+                                testStatusText = null
+                                scope.launch {
+                                    val res = withContext(Dispatchers.IO) {
+                                        when (val cfg = AiPrefs.resolveActiveConfig(ctx, checkQuota = false)) {
+                                            is ConfigResolution.Blocked -> {
+                                                val m = when (cfg.issue) {
+                                                    ConfigIssue.OFFICIAL_NOT_IN_BUILD -> ctx.getString(R.string.ai_err_official_missing)
+                                                    ConfigIssue.OFFICIAL_QUOTA_EXHAUSTED -> ctx.getString(R.string.ai_err_quota_exhausted)
+                                                    ConfigIssue.SELF_MISSING_KEY -> ctx.getString(R.string.ai_err_self_no_key)
+                                                    ConfigIssue.SELF_INVALID_URL -> ctx.getString(R.string.ai_err_self_bad_url)
+                                                    ConfigIssue.SELF_MISSING_MODEL -> ctx.getString(R.string.ai_err_self_no_model)
+                                                }
+                                                false to m
+                                            }
+                                            is ConfigResolution.Ready -> {
+                                                when (val r = LlmClient.testConnection(cfg.config)) {
+                                                    is LlmCallResult.Success -> true to ctx.getString(R.string.settings_ai_test_ok, r.latencyMs)
+                                                    is LlmCallResult.Failure -> {
+                                                        val err = when (r.kind) {
+                                                            LlmErrorKind.AUTH -> ctx.getString(R.string.ai_err_auth, r.httpCode)
+                                                            LlmErrorKind.RATE_LIMIT -> ctx.getString(R.string.ai_err_rate_limit)
+                                                            LlmErrorKind.HTTP_OTHER -> ctx.getString(R.string.ai_err_http, r.httpCode)
+                                                            LlmErrorKind.NETWORK -> ctx.getString(R.string.ai_err_network)
+                                                            LlmErrorKind.MALFORMED_RESPONSE -> ctx.getString(R.string.ai_err_malformed)
+                                                        }
+                                                        false to ctx.getString(R.string.settings_ai_test_fail, err)
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                    testingConn = false
+                                    testStatusOk = res.first
+                                    testStatusText = res.second
+                                }
+                            },
+                            enabled = !testingConn && (aiMode == AiProviderMode.SELF || officialAvailable),
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 44.dp),
+                        ) {
+                            if (testingConn) {
+                                CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+                                Spacer(Modifier.width(8.dp))
+                                Text(stringResource(R.string.settings_ai_testing))
+                            } else {
+                                Text(stringResource(R.string.settings_ai_test_btn))
+                            }
+                        }
+                        if (testStatusText != null) {
+                            Spacer(Modifier.height(6.dp))
+                            Text(
+                                text = testStatusText!!,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = if (testStatusOk) kc.success else cs.error,
+                            )
+                        }
+                    }
                 }
             }
 
@@ -360,7 +513,7 @@ fun SettingsScreen(
                             color = cs.onSurface,
                         )
                         Text(
-                            text = "0.1.0 (${FlavorInfo.DIST})",
+                            text = "${BuildConfig.VERSION_NAME} (${FlavorInfo.DIST})",
                             style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
                             color = cs.onSurfaceVariant,
                         )
@@ -551,6 +704,190 @@ fun SettingsScreen(
                 TextButton(onClick = { showPrivacyDialog = false }) {
                     Text(stringResource(R.string.common_close))
                 }
+            },
+        )
+    }
+
+    // AI Mode Bottom Sheet
+    if (showAiModeSheet) {
+        ModalBottomSheet(
+            onDismissRequest = { showAiModeSheet = false },
+            containerColor = cs.surfaceContainer,
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp, vertical = 8.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.settings_ai_mode),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = cs.onSurface,
+                )
+                Spacer(Modifier.height(10.dp))
+                RadioOptionRow(
+                    label = stringResource(R.string.settings_ai_mode_official, officialRem, AiPrefs.OFFICIAL_FREE_QUOTA),
+                    selected = aiMode == AiProviderMode.OFFICIAL,
+                    onClick = {
+                        showAiModeSheet = false
+                        aiMode = AiProviderMode.OFFICIAL
+                        AiPrefs.setMode(ctx, AiProviderMode.OFFICIAL)
+                        testStatusText = null
+                    },
+                )
+                RadioOptionRow(
+                    label = stringResource(R.string.settings_ai_mode_self),
+                    selected = aiMode == AiProviderMode.SELF,
+                    onClick = {
+                        showAiModeSheet = false
+                        aiMode = AiProviderMode.SELF
+                        AiPrefs.setMode(ctx, AiProviderMode.SELF)
+                        testStatusText = null
+                    },
+                )
+                Spacer(Modifier.height(20.dp))
+            }
+        }
+    }
+
+    // Custom Base URL Dialog
+    if (showBaseUrlDialog) {
+        var draft by remember { mutableStateOf(selfBaseUrl) }
+        AlertDialog(
+            onDismissRequest = { showBaseUrlDialog = false },
+            title = { Text(stringResource(R.string.settings_ai_base_url), style = MaterialTheme.typography.titleLarge) },
+            text = {
+                Column {
+                    OutlinedTextField(
+                        value = draft,
+                        onValueChange = { draft = it },
+                        singleLine = true,
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    TextButton(onClick = { draft = AiPrefs.DEFAULT_SELF_BASE_URL }) {
+                        Text(stringResource(R.string.common_reset))
+                    }
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        val cleaned = draft.trim().ifEmpty { AiPrefs.DEFAULT_SELF_BASE_URL }
+                        AiPrefs.setSelfBaseUrl(ctx, cleaned)
+                        selfBaseUrl = cleaned
+                        testStatusText = null
+                        showBaseUrlDialog = false
+                    },
+                ) { Text(stringResource(R.string.common_save)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showBaseUrlDialog = false }) { Text(stringResource(R.string.common_cancel)) }
+            },
+        )
+    }
+
+    // Custom Model Dialog
+    if (showModelDialog) {
+        var draft by remember { mutableStateOf(selfModel) }
+        AlertDialog(
+            onDismissRequest = { showModelDialog = false },
+            title = { Text(stringResource(R.string.settings_ai_model), style = MaterialTheme.typography.titleLarge) },
+            text = {
+                Column {
+                    OutlinedTextField(
+                        value = draft,
+                        onValueChange = { draft = it },
+                        singleLine = true,
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    TextButton(onClick = { draft = AiPrefs.DEFAULT_SELF_MODEL }) {
+                        Text(stringResource(R.string.common_reset))
+                    }
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        val cleaned = draft.trim().ifEmpty { AiPrefs.DEFAULT_SELF_MODEL }
+                        AiPrefs.setSelfModel(ctx, cleaned)
+                        selfModel = cleaned
+                        testStatusText = null
+                        showModelDialog = false
+                    },
+                ) { Text(stringResource(R.string.common_save)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showModelDialog = false }) { Text(stringResource(R.string.common_cancel)) }
+            },
+        )
+    }
+
+    // Custom API Key Dialog (masked password + show/hide + clear, encrypted via AndroidKeyStore)
+    if (showApiKeyDialog) {
+        var draftKey by remember { mutableStateOf(SecureKeyStore.loadApiKey(ctx)) }
+        var showPlain by remember { mutableStateOf(false) }
+        val keySavedMsg = stringResource(R.string.settings_ai_key_saved)
+        val keyClearedMsg = stringResource(R.string.settings_ai_key_cleared)
+        AlertDialog(
+            onDismissRequest = { showApiKeyDialog = false },
+            title = { Text(stringResource(R.string.settings_ai_api_key), style = MaterialTheme.typography.titleLarge) },
+            text = {
+                Column {
+                    OutlinedTextField(
+                        value = draftKey,
+                        onValueChange = { draftKey = it },
+                        placeholder = { Text(stringResource(R.string.settings_ai_api_key_hint)) },
+                        singleLine = true,
+                        visualTransformation = if (showPlain) VisualTransformation.None else PasswordVisualTransformation(),
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        TextButton(onClick = { showPlain = !showPlain }) {
+                            Text(
+                                stringResource(
+                                    if (showPlain) R.string.settings_ai_hide_key else R.string.settings_ai_show_key
+                                )
+                            )
+                        }
+                        if (maskedApiKey.isNotEmpty() || draftKey.isNotEmpty()) {
+                            TextButton(
+                                onClick = {
+                                    SecureKeyStore.clearApiKey(ctx)
+                                    maskedApiKey = ""
+                                    draftKey = ""
+                                    testStatusText = null
+                                    showApiKeyDialog = false
+                                    onShowMessage(keyClearedMsg)
+                                }
+                            ) {
+                                Text(stringResource(R.string.settings_ai_clear_key), color = cs.error)
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        SecureKeyStore.saveApiKey(ctx, draftKey)
+                        maskedApiKey = SecureKeyStore.maskedKey(draftKey)
+                        testStatusText = null
+                        showApiKeyDialog = false
+                        onShowMessage(if (draftKey.isBlank()) keyClearedMsg else keySavedMsg)
+                    },
+                ) { Text(stringResource(R.string.common_save)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showApiKeyDialog = false }) { Text(stringResource(R.string.common_cancel)) }
             },
         )
     }

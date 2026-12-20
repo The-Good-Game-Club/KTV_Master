@@ -432,4 +432,18 @@ object JobRepository {
             ""
         }
     }
+
+    fun isAccepted(jobDir: File): Boolean = File(jobDir, "accepted.txt").exists()
+
+    fun markAccepted(jobDir: File) {
+        try {
+            File(jobDir, "accepted.txt").writeText(System.currentTimeMillis().toString())
+        } catch (_: Throwable) {}
+    }
+
+    fun clearAccepted(jobDir: File) {
+        try {
+            File(jobDir, "accepted.txt").delete()
+        } catch (_: Throwable) {}
+    }
 }

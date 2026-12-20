@@ -1,0 +1,46 @@
+[
+  {
+    "user_feedback": "第14句快了少少",
+    "response": {
+      "schema_version": 1,
+      "status": "ok",
+      "explanation": "已將第 14 句時間軸往後平移 0.4 秒，讓字幕對準歌聲。",
+      "ops": [
+        { "op": "shift_line", "line": 14, "delta_ms": 400 }
+      ]
+    }
+  },
+  {
+    "user_feedback": "由第10句開始全部慢咗半秒",
+    "response": {
+      "schema_version": 1,
+      "status": "ok",
+      "explanation": "已將第 10 句及之後所有歌詞提前 0.5 秒。",
+      "ops": [
+        { "op": "shift_from_line", "from_line": 10, "delta_ms": -500 }
+      ]
+    }
+  },
+  {
+    "user_feedback": "第5句唔啱字，應該係「回家的路很遠」唔係「回佳的路很遠」",
+    "response": {
+      "schema_version": 1,
+      "status": "ok",
+      "explanation": "已更正第 5 句錯字為「回家的路很遠」。",
+      "ops": [
+        { "op": "replace_line_text", "line": 5, "new_text": "回家的路很遠" }
+      ]
+    }
+  },
+  {
+    "user_feedback": "Line 8 ends 1 second too early, extend it slightly",
+    "response": {
+      "schema_version": 1,
+      "status": "ok",
+      "explanation": "Extended Line 8 end time by 1.0s without overlapping Line 9.",
+      "ops": [
+        { "op": "set_line_time", "line": 8, "start_ms": 42100, "end_ms": 46500 }
+      ]
+    }
+  }
+]

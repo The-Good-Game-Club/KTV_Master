@@ -257,5 +257,90 @@
     <string name="settings_licenses_intro">This app uses the following open-source components (unmodified unless noted):</string>
     <string name="settings_licenses_footer">Full license texts are available in each project\'s repository.</string>
     <string name="settings_privacy">Privacy Policy</string>
-    <string name="settings_privacy_body">All audio/video processing happens 100% locally on your device. KTV operates no servers and collects no personal data.\n\nNetwork access is only used when you tap \"Search\" to look up song lyrics via lrclib.net (sending only your search keywords).</string>
+    <string name="settings_privacy_body">All audio/video processing happens 100% locally on your device. KTV operates no servers and collects no personal data.\n\nOptional network features: (1) \"Search\" sends song keywords to lrclib.net; (2) \"Fine-Tune (AI)\" sends lyrics, timestamps, and your note to your selected OpenAI-compatible provider (no audio or video is ever uploaded).</string>
+
+    <!-- Acceptance Gate & AI Fine-Tune -->
+    <string name="accept_card_title">How does your KTV video look?</string>
+    <string name="accept_card_body">Watch the preview above, then tap Done or Fine-Tune if any lyric or timing feels off.</string>
+    <string name="accept_btn_done">Done</string>
+    <string name="accept_btn_finetune">Fine-Tune</string>
+    <string name="accept_done_badge">Confirmed ✓</string>
+    <string name="accept_done_toast">Marked as completed</string>
+    <string name="accept_rev_badge">Revision #%1$d</string>
+    <string name="accept_btn_undo">Undo last AI edit</string>
+    <string name="accept_undo_confirm_title">Restore previous version?</string>
+    <string name="accept_undo_confirm_body">This restores lyrics and timings from before your last AI edit and quickly re-renders the video (~15–60s).</string>
+    <string name="accept_undo_confirm_cta">Restore &amp; Re-render</string>
+
+    <string name="ai_sheet_title">AI Fine-Tune</string>
+    <string name="ai_sheet_subtitle">Describe what feels off and AI will propose exact subtitle fixes.</string>
+    <string name="ai_input_label">What needs adjustment?</string>
+    <string name="ai_input_placeholder">e.g. \"Line 14 is slightly too early\", \"Wrong word in line 5\", or \"All lines after 10 are 0.5s late\"</string>
+    <string name="ai_chip_early">Too early</string>
+    <string name="ai_chip_late">Too late</string>
+    <string name="ai_chip_typo">Wrong lyric</string>
+    <string name="ai_chip_offset">All off after line…</string>
+    <string name="ai_chip_early_insert">Line  is slightly too early</string>
+    <string name="ai_chip_late_insert">Line  is slightly too late</string>
+    <string name="ai_chip_typo_insert">Line  has a wrong word: </string>
+    <string name="ai_chip_offset_insert">From line  onward, everything is off by 0.5s</string>
+    <string name="ai_btn_analyze">Analyze &amp; Propose Fix</string>
+    <string name="ai_analyzing">Analyzing feedback with AI…</string>
+    <string name="ai_privacy_hint">Only lyrics, timestamps &amp; your note are sent. No audio or video.</string>
+    <string name="ai_manual_link">Prefer manual sliders? Open Manual Tune</string>
+    <string name="ai_open_settings">Open AI Settings</string>
+    <string name="ai_provider_official_badge">Official • %1$d/%2$d free left</string>
+    <string name="ai_provider_self_badge">Custom API • %1$s</string>
+
+    <string name="ai_diff_title">Proposed Changes (%1$d)</string>
+    <string name="ai_diff_line">Line %1$d</string>
+    <string name="ai_diff_timing">Timing</string>
+    <string name="ai_diff_text">Lyric Text</string>
+    <string name="ai_diff_trans">Translation</string>
+    <string name="ai_diff_fast_note">Fast rebuild (~15–60s): skips vocal separation and re-alignment.</string>
+    <string name="ai_diff_apply">Apply &amp; Re-render</string>
+    <string name="ai_diff_edit">Edit Feedback</string>
+    <string name="ai_diff_discard">Discard</string>
+
+    <string name="ai_consent_title">Send Lyrics to Cloud AI?</string>
+    <string name="ai_consent_body">To compute subtitle fixes, KTV will send this song\'s lyrics, timing table, and your note to your configured AI endpoint (%1$s).\n\nNo audio or video files ever leave your device.</string>
+    <string name="ai_consent_agree">Agree &amp; Continue</string>
+
+    <string name="ai_err_official_missing">Official AI is not bundled in this build. Switch to your own API key in Settings.</string>
+    <string name="ai_err_quota_exhausted">Your 3 free official AI uses are finished. Switch to your own API key in Settings to keep using AI Fine-Tune.</string>
+    <string name="ai_err_self_no_key">No API key saved yet. Enter your API key in Settings first.</string>
+    <string name="ai_err_self_bad_url">Base URL must be a valid https:// address. Check Settings.</string>
+    <string name="ai_err_self_no_model">Model name is empty. Check AI settings.</string>
+    <string name="ai_err_auth">API key was rejected (HTTP %1$d). Check your key and model in Settings.</string>
+    <string name="ai_err_rate_limit">Rate limit reached (HTTP 429). Wait a moment and try again.</string>
+    <string name="ai_err_http">AI provider returned an error (HTTP %1$d). Try again later.</string>
+    <string name="ai_err_network">Could not reach the AI provider. Check your internet connection or Base URL.</string>
+    <string name="ai_err_malformed">Could not parse AI response as valid patch JSON. Try mentioning the exact line number.</string>
+    <string name="ai_err_unsafe">Proposed edit exceeded safety limits: %1$s</string>
+    <string name="ai_err_no_context">Aligned lyrics data is missing for this project.</string>
+
+    <!-- Settings: AI Fine-Tune -->
+    <string name="settings_sec_ai">AI Fine-Tune</string>
+    <string name="settings_ai_mode">AI Mode</string>
+    <string name="settings_ai_mode_official">Official Free (%1$d/%2$d left)</string>
+    <string name="settings_ai_mode_official_short">Official (%1$d/%2$d)</string>
+    <string name="settings_ai_mode_self">Own API Key (Unlimited)</string>
+    <string name="settings_ai_mode_self_short">Own API Key</string>
+    <string name="settings_ai_official_desc">Built-in OpenAI-compatible AI with 3 free uses. API key is managed securely by the app.</string>
+    <string name="settings_ai_official_exhausted">All 3 free uses are used. Switch to Own API Key for unlimited AI fine-tuning.</string>
+    <string name="settings_ai_official_unavailable">Not configured in this build. Use Own API Key below.</string>
+    <string name="settings_ai_base_url">Base URL</string>
+    <string name="settings_ai_model">Model</string>
+    <string name="settings_ai_api_key">API Key</string>
+    <string name="settings_ai_api_key_not_set">Not set</string>
+    <string name="settings_ai_api_key_hint">Enter your API key</string>
+    <string name="settings_ai_show_key">Show key</string>
+    <string name="settings_ai_hide_key">Hide key</string>
+    <string name="settings_ai_clear_key">Clear Key</string>
+    <string name="settings_ai_key_saved">API key saved securely</string>
+    <string name="settings_ai_key_cleared">API key cleared</string>
+    <string name="settings_ai_test_btn">Test Connection</string>
+    <string name="settings_ai_testing">Testing connection…</string>
+    <string name="settings_ai_test_ok">Connected (%1$d ms)</string>
+    <string name="settings_ai_test_fail">Connection failed: %1$s</string>
 </resources>

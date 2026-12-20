@@ -6,6 +6,7 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.provider.MediaStore
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -28,15 +29,18 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -65,10 +69,13 @@ import com.ktv.app.JobOrchestrator
 import com.ktv.app.R
 import com.ktv.app.Scr
 import com.ktv.app.fmtSize
+import com.ktv.app.ui.ai.AiPatchEngine
 import com.ktv.app.ui.components.BadgeTone
+import com.ktv.app.ui.components.ConfirmDialog
 import com.ktv.app.ui.components.KtvCard
 import com.ktv.app.ui.components.SectionHeader
 import com.ktv.app.ui.components.StageGlowButton
+import com.ktv.app.ui.components.StageSpotlightCard
 import com.ktv.app.ui.components.StatusPill
 import com.ktv.app.ui.state.ActiveJobTracker
 import com.ktv.app.ui.state.AnalysisInfo
@@ -112,6 +119,13 @@ fun ResultScreen(
     var savedFileName by remember { mutableStateOf<String?>(null) }
     var statusError by remember { mutableStateOf<String?>(null) }
 
+    // Acceptance check & AI fine-tune state (input sheet stays hidden until user taps 微調)
+    var accepted by remember(jobId) { mutableStateOf(JobRepository.isAccepted(jobDir)) }
+    var revCount by remember(jobId) { mutableIntStateOf(AiPatchEngine.currentRevisionCount(jobDir)) }
+    var showAiSheet by remember { mutableStateOf(false) }
+    var showUndoConfirm by remember { mutableStateOf(false) }
+    val acceptedToast = stringResource(R.string.accept_done_toast)
+
     LaunchedEffect(jobId) {
         withContext(Dispatchers.IO) {
             val nm = JobRepository.readDisplayName(jobDir, untitled)
@@ -121,6 +135,8 @@ fun ResultScreen(
             val sz = if (exists) outFile.length() else 0L
             val (d, w, h) = if (exists) JobRepository.readVideoDimensionsAndDuration(outFile) else Triple(0L, 0, 0)
             val bmp = if (exists) JobRepository.loadVideoThumbnail(outFile) else null
+            val isAcc = JobRepository.isAccepted(jobDir)
+            val revs = AiPatchEngine.currentRevisionCount(jobDir)
             withContext(Dispatchers.Main) {
                 songTitle = nm
                 analysis = an
@@ -130,6 +146,8 @@ fun ResultScreen(
                 durMs = d
                 dims = if (w > 0 && h > 0) "${w}×${h}" else ""
                 thumb = bmp
+                accepted = isAcc
+                revCount = revs
             }
         }
     }
@@ -308,19 +326,154 @@ fun ResultScreen(
                 }
 
                 // Song Title & Date
-                Text(
-                    text = songTitle.ifBlank { untitled },
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = cs.onSurface,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Text(
+                        text = songTitle.ifBlank { untitled },
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = cs.onSurface,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
+                    )
+                    if (revCount > 0) {
+                        Spacer(Modifier.width(8.dp))
+                        StatusPill(
+                            text = stringResource(R.string.accept_rev_badge, revCount),
+                            tone = BadgeTone.ACTIVE,
+                        )
+                    }
+                }
                 Spacer(Modifier.height(2.dp))
                 Text(
                     text = JobRepository.formatShortDate(jobDir.lastModified()),
                     style = MaterialTheme.typography.bodySmall,
                     color = cs.onSurfaceVariant,
                 )
+
+                // Acceptance Check Strip ([完成] / [微調]) — AI input appears ONLY after tapping [微調]
+                if (outExists) {
+                    Spacer(Modifier.height(14.dp))
+                    if (!accepted) {
+                        StageSpotlightCard(
+                            modifier = Modifier.fillMaxWidth(),
+                            contentPadding = PaddingValues(16.dp),
+                        ) {
+                            Column(modifier = Modifier.fillMaxWidth()) {
+                                Text(
+                                    text = stringResource(R.string.accept_card_title),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = cs.onSurface,
+                                )
+                                Spacer(Modifier.height(4.dp))
+                                Text(
+                                    text = stringResource(R.string.accept_card_body),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = cs.onSurfaceVariant,
+                                )
+                                Spacer(Modifier.height(12.dp))
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                ) {
+                                    Button(
+                                        onClick = {
+                                            JobRepository.markAccepted(jobDir)
+                                            accepted = true
+                                            onShowMessage(acceptedToast)
+                                        },
+                                        shape = RoundedCornerShape(12.dp),
+                                        colors = ButtonDefaults.buttonColors(
+                                            containerColor = cs.primary,
+                                            contentColor = cs.onPrimary,
+                                        ),
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .heightIn(min = 48.dp),
+                                    ) {
+                                        Icon(
+                                            painter = painterResource(R.drawable.ic_check),
+                                            contentDescription = null,
+                                            modifier = Modifier.size(18.dp),
+                                        )
+                                        Spacer(Modifier.width(6.dp))
+                                        Text(stringResource(R.string.accept_btn_done))
+                                    }
+                                    OutlinedButton(
+                                        onClick = { showAiSheet = true },
+                                        shape = RoundedCornerShape(12.dp),
+                                        border = BorderStroke(1.dp, cs.tertiary.copy(alpha = 0.7f)),
+                                        colors = ButtonDefaults.outlinedButtonColors(contentColor = cs.tertiary),
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .heightIn(min = 48.dp),
+                                    ) {
+                                        Icon(
+                                            painter = painterResource(R.drawable.ic_tune),
+                                            contentDescription = null,
+                                            modifier = Modifier.size(18.dp),
+                                        )
+                                        Spacer(Modifier.width(6.dp))
+                                        Text(stringResource(R.string.accept_btn_finetune))
+                                    }
+                                }
+                                if (revCount > 0) {
+                                    Spacer(Modifier.height(4.dp))
+                                    TextButton(
+                                        onClick = { showUndoConfirm = true },
+                                        modifier = Modifier.align(Alignment.End),
+                                    ) {
+                                        Text(
+                                            text = stringResource(R.string.accept_btn_undo),
+                                            color = cs.onSurfaceVariant,
+                                            style = MaterialTheme.typography.labelMedium,
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    } else {
+                        KtvCard(
+                            modifier = Modifier.fillMaxWidth(),
+                            containerColor = kc.successContainer,
+                            borderColor = kc.success.copy(alpha = 0.45f),
+                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.accept_done_badge),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = kc.success,
+                                )
+                                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    if (revCount > 0) {
+                                        TextButton(onClick = { showUndoConfirm = true }) {
+                                            Text(
+                                                text = stringResource(R.string.accept_btn_undo),
+                                                style = MaterialTheme.typography.labelMedium,
+                                                color = cs.onSurfaceVariant,
+                                            )
+                                        }
+                                    }
+                                    TextButton(onClick = { showAiSheet = true }) {
+                                        Text(
+                                            text = stringResource(R.string.accept_btn_finetune),
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = cs.primary,
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
 
                 // Vocal & Key Analysis Card
                 val an = analysis
@@ -534,6 +687,44 @@ fun ResultScreen(
                 Spacer(Modifier.height(20.dp))
             }
         }
+    }
+
+    if (showAiSheet) {
+        AiFineTuneSheet(
+            ctx = ctx,
+            jobId = jobId,
+            onDismiss = { showAiSheet = false },
+            onShowMessage = onShowMessage,
+            go = go,
+        )
+    }
+
+    if (showUndoConfirm) {
+        ConfirmDialog(
+            title = stringResource(R.string.accept_undo_confirm_title),
+            body = stringResource(R.string.accept_undo_confirm_body),
+            confirmText = stringResource(R.string.accept_undo_confirm_cta),
+            onConfirm = {
+                showUndoConfirm = false
+                if (JobRepository.isOrchestratorRunning(ctx)) {
+                    onShowMessage(activeGuardMsg)
+                    return@ConfirmDialog
+                }
+                scope.launch {
+                    val restored = withContext(Dispatchers.IO) {
+                        AiPatchEngine.restoreLastBackup(ctx, jobId)
+                    }
+                    if (restored) {
+                        ActiveJobTracker.markStarted(ctx, jobId)
+                        val oi = Intent(ctx, JobOrchestrator::class.java)
+                        oi.putExtra("job", jobId)
+                        ctx.startForegroundService(oi)
+                        go(Scr.Progress(jobId))
+                    }
+                }
+            },
+            onDismiss = { showUndoConfirm = false },
+        )
     }
 }
 

@@ -257,5 +257,90 @@
     <string name="settings_licenses_intro">本 App 使用以下開源元件（全部原封不動使用，除另有註明）：</string>
     <string name="settings_licenses_footer">詳細授權條文見各專案原始倉庫。</string>
     <string name="settings_privacy">隱私權政策</string>
-    <string name="settings_privacy_body">所有音訊與影片處理皆 100% 於您的裝置本機完成。KTV 不設任何伺服器，亦不收集或上傳任何個人資料。\n\n網路連線僅於您手動點擊「搜尋歌詞」時用於查詢 lrclib.net（僅傳送您輸入的搜尋關鍵字）。</string>
+    <string name="settings_privacy_body">所有音訊與影片處理皆 100% 於您的裝置本機完成。KTV 不設任何伺服器，亦不收集或上傳任何個人資料。\n\n可選網路功能：(1)「搜尋歌詞」會將關鍵字傳送至 lrclib.net；(2)「AI 微調」僅將歌詞、時間軸與您的調整說明傳送至您所選的 OpenAI 相容介面（絕不上傳影片或音檔）。</string>
+
+    <!-- Acceptance Gate & AI Fine-Tune -->
+    <string name="accept_card_title">這支 KTV 影片效果滿意嗎？</string>
+    <string name="accept_card_body">請先播放上方預覽檢查字幕與時間軸，再點選「完成」或「微調」。</string>
+    <string name="accept_btn_done">完成</string>
+    <string name="accept_btn_finetune">微調</string>
+    <string name="accept_done_badge">已確認完成 ✓</string>
+    <string name="accept_done_toast">已標記為完成</string>
+    <string name="accept_rev_badge">第 %1$d 次微調</string>
+    <string name="accept_btn_undo">還原上次 AI 修改</string>
+    <string name="accept_undo_confirm_title">還原至上一個版本？</string>
+    <string name="accept_undo_confirm_body">這會還原上次 AI 微調前的歌詞與時間軸，並快速重新燒錄影片（約 15–60 秒）。</string>
+    <string name="accept_undo_confirm_cta">還原並重燒</string>
+
+    <string name="ai_sheet_title">AI 微調</string>
+    <string name="ai_sheet_subtitle">用自然語言描述問題，AI 會計算精準的字幕與時間軸修正。</string>
+    <string name="ai_input_label">哪裡需要微調？</string>
+    <string name="ai_input_placeholder">例如「第14句快了少少」、「第5句唔啱字」或「第10句之後全部慢咗半秒」</string>
+    <string name="ai_chip_early">太快出現</string>
+    <string name="ai_chip_late">太慢出現</string>
+    <string name="ai_chip_typo">錯字／唔啱字</string>
+    <string name="ai_chip_offset">某句之後全偏</string>
+    <string name="ai_chip_early_insert">第 句快了少少</string>
+    <string name="ai_chip_late_insert">第 句慢了少少</string>
+    <string name="ai_chip_typo_insert">第 句錯字，應該是：</string>
+    <string name="ai_chip_offset_insert">由第 句開始之後全部慢咗半秒</string>
+    <string name="ai_btn_analyze">分析並產生修改方案</string>
+    <string name="ai_analyzing">正在以 AI 分析您的回饋…</string>
+    <string name="ai_privacy_hint">僅傳送歌詞、時間軸與您的描述，絕不上傳影片或音檔。</string>
+    <string name="ai_manual_link">想手動逐句微調？開啟手動時間軸編輯</string>
+    <string name="ai_open_settings">前往 AI 設定</string>
+    <string name="ai_provider_official_badge">官方免費剩餘 %1$d/%2$d</string>
+    <string name="ai_provider_self_badge">自備 API • %1$s</string>
+
+    <string name="ai_diff_title">確認建議修改（%1$d 項）</string>
+    <string name="ai_diff_line">第 %1$d 句</string>
+    <string name="ai_diff_timing">時間軸</string>
+    <string name="ai_diff_text">歌詞文字</string>
+    <string name="ai_diff_trans">雙語翻譯</string>
+    <string name="ai_diff_fast_note">快速重燒（約 15–60 秒）：跳過人聲分離與重新對齊。</string>
+    <string name="ai_diff_apply">套用並重新燒錄</string>
+    <string name="ai_diff_edit">修改描述</string>
+    <string name="ai_diff_discard">捨棄</string>
+
+    <string name="ai_consent_title">傳送歌詞至雲端 AI？</string>
+    <string name="ai_consent_body">為計算字幕調整方案，KTV 會將此歌曲的歌詞、時間軸與您的描述傳送至所選的 AI 介面（%1$s）。\n\n任何影片或音檔皆不會離開您的手機。</string>
+    <string name="ai_consent_agree">同意並繼續</string>
+
+    <string name="ai_err_official_missing">此版本未內建官方 AI 設定，請於「設定」切換為自備 API Key。</string>
+    <string name="ai_err_quota_exhausted">官方免費 3 次額度已用完。請前往「設定」切換為自備 API Key 以繼續無限使用。</string>
+    <string name="ai_err_self_no_key">尚未設定 API Key，請先前往「設定」輸入您的金鑰。</string>
+    <string name="ai_err_self_bad_url">Base URL 必須為有效的 https:// 網址，請檢查設定。</string>
+    <string name="ai_err_self_no_model">模型名稱不可為空，請檢查 AI 設定。</string>
+    <string name="ai_err_auth">API Key 驗證失敗（HTTP %1$d），請到設定檢查金鑰與模型名稱。</string>
+    <string name="ai_err_rate_limit">已達請求頻率上限（HTTP 429），請稍候再試。</string>
+    <string name="ai_err_http">AI 服務回傳錯誤（HTTP %1$d），請稍後再試。</string>
+    <string name="ai_err_network">無法連線至 AI 服務，請檢查網路連線或 Base URL。</string>
+    <string name="ai_err_malformed">無法解析 AI 回傳的 JSON 格式，建議註明第幾句後再試。</string>
+    <string name="ai_err_unsafe">建議修改超出安全限制：%1$s</string>
+    <string name="ai_err_no_context">此專案找不到已對齊的歌詞檔案。</string>
+
+    <!-- Settings: AI Fine-Tune -->
+    <string name="settings_sec_ai">AI 微調設定</string>
+    <string name="settings_ai_mode">AI 模式</string>
+    <string name="settings_ai_mode_official">官方免費（剩餘 %1$d/%2$d 次）</string>
+    <string name="settings_ai_mode_official_short">官方免費（%1$d/%2$d）</string>
+    <string name="settings_ai_mode_self">自備 API Key（無限次）</string>
+    <string name="settings_ai_mode_self_short">自備 API Key</string>
+    <string name="settings_ai_official_desc">內建 OpenAI 相容官方介面，提供 3 次免費額度；金鑰由 App 安全管理不外露。</string>
+    <string name="settings_ai_official_exhausted">官方免費 3 次已用完，請切換為「自備 API Key」繼續使用。</string>
+    <string name="settings_ai_official_unavailable">此建置未包含官方金鑰，請使用下方的自備 API Key。</string>
+    <string name="settings_ai_base_url">Base URL</string>
+    <string name="settings_ai_model">模型名稱（Model）</string>
+    <string name="settings_ai_api_key">API Key</string>
+    <string name="settings_ai_api_key_not_set">尚未設定</string>
+    <string name="settings_ai_api_key_hint">貼上您的 API Key</string>
+    <string name="settings_ai_show_key">顯示金鑰</string>
+    <string name="settings_ai_hide_key">隱藏金鑰</string>
+    <string name="settings_ai_clear_key">清除金鑰</string>
+    <string name="settings_ai_key_saved">API Key 已加密儲存</string>
+    <string name="settings_ai_key_cleared">已清除 API Key</string>
+    <string name="settings_ai_test_btn">測試連線</string>
+    <string name="settings_ai_testing">正在測試連線…</string>
+    <string name="settings_ai_test_ok">連線成功（%1$d ms）</string>
+    <string name="settings_ai_test_fail">連線失敗：%1$s</string>
 </resources>
