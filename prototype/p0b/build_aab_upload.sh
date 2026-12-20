@@ -30,6 +30,13 @@ if 'compose-compiler-gradle-plugin' not in t2:
                     "classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:2.0.21'\n        classpath 'org.jetbrains.kotlin:compose-compiler-gradle-plugin:2.0.21'")
     open(p2, 'w').write(t2)
 PY
+PROPS_FILE=/mnt/c/android-keys/official_llm.properties
+if [ -f "$PROPS_FILE" ]; then
+  getp(){ grep "^$1=" "$PROPS_FILE" | head -1 | cut -d= -f2- | tr -d ''; }
+  export ORG_GRADLE_PROJECT_officialLlmBase="$(getp officialLlmBase)"
+  export ORG_GRADLE_PROJECT_officialLlmModel="$(getp officialLlmModel)"
+  export ORG_GRADLE_PROJECT_officialLlmKey="$(getp officialLlmKey)"
+fi
 export ANDROID_SDK_ROOT=/opt/android
 export ANDROID_HOME=/opt/android
 chmod +x gradlew
