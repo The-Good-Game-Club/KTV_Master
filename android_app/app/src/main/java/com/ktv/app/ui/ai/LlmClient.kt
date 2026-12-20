@@ -73,6 +73,7 @@ object LlmClient {
                 setRequestProperty("Content-Type", "application/json; charset=utf-8")
                 setRequestProperty("Accept", "application/json")
                 setRequestProperty("Authorization", "Bearer ${config.apiKey}")
+                setRequestProperty("x-opencode-session", "ktv-" + java.util.UUID.randomUUID())
                 setRequestProperty("User-Agent", "KtvApp/1.1")
             }
             conn.outputStream.use { os ->
