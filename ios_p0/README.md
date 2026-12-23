@@ -22,3 +22,10 @@ Goal: feasibility only (Gate for an iOS FRS). Must prove on a real iPhone (iOS 2
 - device tests: iPhone 12 (iPhone13,2, 3.6 GB RAM) died ~14-16 s in; iPad died ~22 s in; v2 log: `progress=0.31 (Time: decoder 2) rss=266MB` then log stops. v3 (avail_memory + 1% log + signal handlers) log not captured.
 - exact cause UNCONFIRMED (no v3 last-log screenshot): most likely jetsam at the next large allocation (Android 1-thread demucs peak 2.2-2.3 GB RSS vs ~4 GB devices).
 - DECISION: iOS P0 stopped; no iOS FRS. Harness/workflow kept for reference only; no further iOS work unless LU reopens.
+
+### v3 last-log evidence (iPhone13,2, ram 3.6GB, screenshot 2026-12-24 03:04)
+- avail: 2073MB at begin → 1583-1619MB during encoder/decoder layers; rss peak 437MB at progress 0.23; last line: `t=14.9s progress=0.31 rss=79MB avail=1617MB msg=Time: decoder 2`
+- NO `SIGNAL n` / `EXC` line after it (signal handlers were installed) → process vanished by SIGKILL (not a caught/catchable crash)
+- interpretation: next stage after decoder 2 makes a large allocation that exceeds the remaining budget instantly → jetsam. Matches Android 1-thread peak RSS 2.2-2.3GB (doesn't fit a 4GB iPhone: ~1.6GB available).
+- P0 verdict on iPhone 12 / 4GB iPad: FAIL for on-device demucs. LU: stop iOS (記住就算).
+- (If ever revisited: only >=8GB iPhone Pro / cloud or Mac-side separation would change the memory math.)
