@@ -5,10 +5,9 @@
 extern "C" {
 #endif
 
-// Runs demucs.cpp inference on interleaved stereo float samples (44.1 kHz).
-// Returns 0 on success; writes a human-readable summary into outBuf.
+double ktv_p0_rss_mb(void);
 int ktv_p0_demucs(const char *modelPath, const float *interleavedStereo,
-                  int frames, char *outBuf, int outLen);
+                  int frames, const char *logPath, char *outBuf, int outLen);
 
 #ifdef __cplusplus
 }
