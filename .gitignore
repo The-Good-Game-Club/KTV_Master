@@ -258,3 +258,5 @@ prototype/p0b/testapp_inputs/fonts/
 prototype/p0b/*.aar
 
 android_app/side_build/
+
+ios_p0/artifacts/
