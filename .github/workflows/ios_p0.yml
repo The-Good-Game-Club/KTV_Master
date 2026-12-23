@@ -1,0 +1,62 @@
+name: KTV iOS P0 (demucs.cpp iOS arm64 build)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'ios_p0/**'
+      - '.github/workflows/ios_p0.yml'
+
+jobs:
+  build-demucs-ios:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Clone demucs.cpp (pinned upstream)
+        run: |
+          git clone --depth 1 --recursive https://github.com/sevagh/demucs.cpp.git "$RUNNER_TEMP/demucs.cpp"
+          cd "$RUNNER_TEMP/demucs.cpp" && git rev-parse HEAD
+
+      - name: Patch CMake for iOS cross-compile
+        run: |
+          cd "$RUNNER_TEMP/demucs.cpp"
+          python3 - <<'PY'
+          p='CMakeLists.txt'
+          s=open(p).read()
+          s=s.replace('-march=native ','')
+          s=s.replace('find_package(OpenMP REQUIRED)','find_package(OpenMP)')
+          open(p,'w').write(s)
+          print('patched:', '-march=native' not in s, 'OpenMP REQUIRED' not in s)
+          PY
+
+      - name: Configure (iOS arm64 device)
+        run: |
+          cmake -S "$RUNNER_TEMP/demucs.cpp" -B "$RUNNER_TEMP/build_ios" -G Xcode \
+            -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_ARCHITECTURES=arm64 \
+            -DCMAKE_OSX_SYSROOT=iphoneos -DCMAKE_OSX_DEPLOYMENT_TARGET=15.0 \
+            -DUSE_OPENBLAS=OFF -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+            -DCMAKE_C_FLAGS="-DHAVE___BUILTIN_CLZ" 2>&1 | tail -30
+
+      - name: Build static lib (demucs.cpp.lib)
+        run: |
+          cmake --build "$RUNNER_TEMP/build_ios" --config Release --target demucs.cpp.lib -- -quiet 2>&1 | tail -40
+          find "$RUNNER_TEMP/build_ios" -name "*.a" -o -name "demucs.cpp.lib*" | head -20
+
+      - name: Probe (file/arch)
+        run: |
+          LIB=$(find "$RUNNER_TEMP/build_ios" -name "libdemucs.cpp.lib.a" -o -name "*.a" | grep -i demucs | head -1)
+          echo "LIB=$LIB"
+          test -n "$LIB"
+          lipo -info "$LIB"
+          mkdir -p "$RUNNER_TEMP/out"
+          cp "$LIB" "$RUNNER_TEMP/out/libdemucs_ios.a"
+          cp -R "$RUNNER_TEMP/demucs.cpp/src" "$RUNNER_TEMP/out/src"
+          ls -la "$RUNNER_TEMP/out"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: demucs_ios_arm64_lib
+          path: ${{ runner.temp }}/out
