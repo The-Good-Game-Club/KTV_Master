@@ -260,3 +260,5 @@ prototype/p0b/*.aar
 android_app/side_build/
 
 ios_p0/artifacts/
+ios_p0/_upstream/
+ios_p0/KTVP0.xcodeproj/
