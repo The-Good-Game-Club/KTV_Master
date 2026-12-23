@@ -15,3 +15,10 @@ Goal: feasibility only (Gate for an iOS FRS). Must prove on a real iPhone (iOS 2
 - [ ] Step 2: ORT iOS + Silero/aligner small test.
 - [ ] Step 3: unsigned IPA via Actions → Sidelight → iPhone 26 → record results (ms / RSS / jetsam).
 - [ ] Verdict → PASS → write iOS FRS; FAIL → stop.
+
+## Result — STOPPED (LU 2026-12-23: 如果唔得就算了)
+
+- toolchain worked: GitHub Actions macos-26 built `libdemucs_ios.a` (arm64, 1.1 MB, run 51385914283) and the SwiftUI harness unsigned IPA (80.5 MB, xcodegen + xcbuild; runs 51387093295, 51394629014, 51411167240 success).
+- device tests: iPhone 12 (iPhone13,2, 3.6 GB RAM) died ~14-16 s in; iPad died ~22 s in; v2 log: `progress=0.31 (Time: decoder 2) rss=266MB` then log stops. v3 (avail_memory + 1% log + signal handlers) log not captured.
+- exact cause UNCONFIRMED (no v3 last-log screenshot): most likely jetsam at the next large allocation (Android 1-thread demucs peak 2.2-2.3 GB RSS vs ~4 GB devices).
+- DECISION: iOS P0 stopped; no iOS FRS. Harness/workflow kept for reference only; no further iOS work unless LU reopens.
