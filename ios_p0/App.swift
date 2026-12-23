@@ -75,7 +75,10 @@ struct ContentView: View {
             .frame(maxHeight: .infinity)
         }
         .padding(14)
-        .onAppear { store.logText = p0ReadLog() }
+        .onAppear {
+            ktv_p0_install_signal_log(p0LogURL().path)
+            store.logText = p0ReadLog()
+        }
     }
 
     func run() {
